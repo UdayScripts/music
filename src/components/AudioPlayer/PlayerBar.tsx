@@ -1,13 +1,13 @@
-
 "use client";
 
 import React from "react";
 import { useMusic } from "@/context/MusicContext";
 import { Controls } from "./Controls";
 import Image from "next/image";
-import { Download, Maximize2 } from "lucide-react";
+import { Download, Maximize2, Play, Pause } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export function PlayerBar() {
   const pathname = usePathname();
@@ -29,7 +29,6 @@ export function PlayerBar() {
 
   if (!currentSong) return null;
   
-  // Hide small bar on the full-screen playing page
   if (pathname?.startsWith('/playing/')) return null;
 
   const handleDownload = (e: React.MouseEvent) => {
@@ -43,12 +42,12 @@ export function PlayerBar() {
 
   return (
     <div 
-      className="fixed bottom-0 left-0 right-0 h-24 bg-card/90 backdrop-blur-xl border-t border-border z-50 px-4 md:px-8 py-2 flex items-center justify-between animate-in slide-in-from-bottom duration-500 cursor-pointer"
+      className="fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-white/80 backdrop-blur-2xl border-t border-border/50 z-50 px-4 md:px-8 flex items-center justify-between animate-in slide-in-from-bottom duration-500 shadow-[0_-8px_30px_rgb(0,0,0,0.04)]"
       onClick={expandPlayer}
     >
-      {/* Song Info */}
-      <div className="flex items-center gap-4 w-1/4 min-w-[200px]">
-        <div className="relative w-14 h-14 rounded-md overflow-hidden shadow-md flex-shrink-0">
+      {/* Mobile-Friendly Song Info */}
+      <div className="flex items-center gap-3 w-1/2 md:w-1/4">
+        <div className="relative w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden shadow-lg flex-shrink-0 border border-black/5">
           <Image
             src={currentSong.image}
             alt={currentSong.song}
@@ -58,13 +57,13 @@ export function PlayerBar() {
           />
         </div>
         <div className="flex flex-col truncate">
-          <h3 className="text-sm font-semibold truncate">{currentSong.song}</h3>
-          <p className="text-xs text-muted-foreground truncate">{currentSong.primary_artists}</p>
+          <h3 className="text-sm font-bold truncate tracking-tight">{currentSong.song}</h3>
+          <p className="text-[11px] text-muted-foreground truncate font-medium">{currentSong.primary_artists}</p>
         </div>
       </div>
 
-      {/* Main Controls */}
-      <div className="flex-1 max-w-2xl px-4" onClick={(e) => e.stopPropagation()}>
+      {/* Main Controls (Desktop only) */}
+      <div className="hidden md:block flex-1 max-w-2xl px-8" onClick={(e) => e.stopPropagation()}>
         <Controls
           isPlaying={isPlaying}
           onPlayPause={togglePlay}
@@ -80,33 +79,53 @@ export function PlayerBar() {
         />
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center justify-end w-1/4 gap-2" onClick={(e) => e.stopPropagation()}>
+      {/* Mobile Play/Pause & Actions */}
+      <div className="flex items-center justify-end w-1/2 md:w-1/4 gap-1 md:gap-3" onClick={(e) => e.stopPropagation()}>
         <Button 
           variant="ghost" 
           size="icon" 
-          onClick={expandPlayer}
-          className="hidden md:flex text-muted-foreground hover:text-primary"
+          onClick={togglePlay}
+          className="md:hidden text-primary h-11 w-11 hover:bg-primary/5 active:scale-90 transition-transform"
         >
-          <Maximize2 className="w-5 h-5" />
+          {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-1" />}
         </Button>
+        
+        <div className="hidden md:flex items-center gap-2">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={expandPlayer}
+            className="text-muted-foreground hover:text-primary rounded-xl"
+          >
+            <Maximize2 className="w-5 h-5" />
+          </Button>
+          <Button 
+            variant="secondary" 
+            size="sm" 
+            className="gap-2 rounded-xl h-10 px-4 font-semibold text-primary bg-primary/10 hover:bg-primary/20 transition-all active:scale-95" 
+            onClick={handleDownload}
+          >
+            <Download className="w-4 h-4" />
+            Download
+          </Button>
+        </div>
+
         <Button 
-          variant="outline" 
-          size="sm" 
-          className="gap-2 hidden md:flex" 
-          onClick={handleDownload}
-        >
-          <Download className="w-4 h-4" />
-          Download
-        </Button>
-        <Button 
-          variant="outline" 
+          variant="ghost" 
           size="icon" 
-          className="md:hidden" 
+          className="md:hidden text-muted-foreground rounded-full" 
           onClick={handleDownload}
         >
-          <Download className="w-4 h-4" />
+          <Download className="w-5 h-5" />
         </Button>
+      </div>
+
+      {/* Progress Bar (Mobile Tiny Bottom) */}
+      <div className="absolute top-0 left-0 right-0 h-0.5 bg-secondary md:hidden">
+        <div 
+          className="h-full bg-primary transition-all duration-300" 
+          style={{ width: `${(currentTime / duration) * 100}%` }}
+        />
       </div>
     </div>
   );

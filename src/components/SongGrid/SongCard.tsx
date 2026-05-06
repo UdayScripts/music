@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -43,53 +42,54 @@ export function SongCard({ song, isActive, onClick, songs = [] }: SongCardProps)
   return (
     <Card
       className={cn(
-        "group relative p-3 bg-card/40 border-none hover:bg-card/80 transition-all duration-300 cursor-pointer overflow-hidden",
-        isActive && "bg-primary/10 ring-1 ring-primary/50"
+        "group relative p-3 bg-white border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 cursor-pointer overflow-hidden rounded-2xl",
+        isActive && "bg-primary/5 border-primary/20 shadow-lg shadow-primary/5"
       )}
       onClick={handleCardClick}
     >
-      <div className="relative aspect-square rounded-md overflow-hidden mb-3">
+      <div className="relative aspect-square rounded-xl overflow-hidden mb-3 shadow-sm">
         <Image
           src={song.image}
           alt={song.song}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
+          sizes="(max-width: 768px) 50vw, 250px"
         />
         
-        {/* Play Overlay */}
-        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+        {/* Play Overlay (Desktop) */}
+        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center">
           <div 
-            className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-xl transform transition-transform hover:scale-110"
+            className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-2xl transform transition-transform hover:scale-110 active:scale-95"
             onClick={handlePlayClick}
           >
             <Play className="w-6 h-6 fill-current ml-1" />
           </div>
         </div>
 
+        {/* Status indicator */}
+        {isActive && (
+          <div className="absolute bottom-2 left-2 flex gap-0.5 items-end h-4 px-2 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-black/5">
+            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.3s]" style={{ height: '50%' }} />
+            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.1s]" style={{ height: '90%' }} />
+            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.2s]" style={{ height: '70%' }} />
+          </div>
+        )}
+
         {/* Quick Download Button */}
         <Button
           size="icon"
           variant="secondary"
-          className="absolute bottom-2 right-2 w-8 h-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+          className="absolute bottom-2 right-2 w-9 h-9 rounded-xl opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-xl bg-white hover:bg-white text-primary active:scale-90"
           onClick={handleDownload}
         >
           <Download className="w-4 h-4" />
         </Button>
-
-        {isActive && (
-          <div className="absolute top-2 right-2 flex gap-1 items-end h-3">
-            <div className="w-1 bg-primary animate-bounce [animation-delay:-0.3s]" style={{ height: '60%' }} />
-            <div className="w-1 bg-primary animate-bounce [animation-delay:-0.1s]" style={{ height: '100%' }} />
-            <div className="w-1 bg-primary animate-bounce [animation-delay:-0.2s]" style={{ height: '80%' }} />
-          </div>
-        )}
       </div>
-      <div className="space-y-1">
-        <h3 className="font-medium text-sm line-clamp-1 group-hover:text-primary transition-colors">
+      <div className="space-y-0.5">
+        <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
           {song.song}
         </h3>
-        <p className="text-xs text-muted-foreground line-clamp-1">
+        <p className="text-[11px] text-muted-foreground line-clamp-1 font-medium">
           {song.primary_artists}
         </p>
       </div>

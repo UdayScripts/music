@@ -1,8 +1,7 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Music } from "lucide-react";
+import { Search, Music, Play, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchMusic } from "@/lib/api";
 import { Song } from "@/types/music";
@@ -37,82 +36,76 @@ export default function MelodyWave() {
   }, [query]);
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
-      {/* Simple Sidebar */}
-      <aside className="hidden md:flex flex-col w-64 bg-card/30 border-r border-border p-6 space-y-8">
-        <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg">
-            <Music className="text-primary-foreground w-6 h-6" />
+    <div className="flex flex-col min-h-screen">
+      {/* Search Header */}
+      <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-xl border-b border-border/50 px-4 py-4 md:px-8">
+        <div className="max-w-4xl mx-auto flex items-center gap-4">
+          <div className="flex items-center gap-2 md:hidden">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-lg">
+              <Music className="text-primary-foreground w-5 h-5" />
+            </div>
           </div>
-          <h1 className="text-xl font-bold">MelodyWave</h1>
-        </div>
-
-        <nav className="space-y-1">
-          <button className="flex items-center gap-3 w-full px-3 py-2 rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Search className="w-5 h-5" />
-            <span className="font-medium">Search</span>
-          </button>
-        </nav>
-      </aside>
-
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col relative bg-gradient-to-b from-card/20 to-background">
-        <header className="h-20 flex items-center px-6 md:px-10 sticky top-0 z-30 bg-background/50 backdrop-blur-md">
-          <div className="relative flex-1 max-w-2xl mx-auto">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <div className="relative flex-1 group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for songs or artists..."
-              className="pl-10 h-11 bg-muted/40 border-none focus-visible:ring-1 focus-visible:ring-primary rounded-full transition-all"
+              placeholder="Artists, songs, or albums"
+              className="pl-11 h-12 bg-secondary/50 border-transparent focus:bg-background focus:border-primary/20 rounded-2xl transition-all shadow-none"
             />
           </div>
-        </header>
+        </div>
+      </header>
 
-        <ScrollArea className="flex-1 px-6 md:px-10 pb-32">
-          {!query && results.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-32 text-center space-y-6">
-              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center">
-                <Music className="w-12 h-12 text-primary" />
+      {/* Main Content */}
+      <div className="flex-1 max-w-7xl mx-auto w-full px-4 md:px-8 py-6">
+        {!query && results.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-24 text-center space-y-8 animate-in fade-in zoom-in duration-500">
+            <div className="relative">
+              <div className="w-32 h-32 rounded-3xl bg-primary/5 flex items-center justify-center">
+                <Music className="w-16 h-16 text-primary" />
               </div>
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold">Your Music Journey Starts Here</h2>
-                <p className="text-muted-foreground text-lg max-w-md">
-                  Search for any track to play and download it instantly.
-                </p>
+              <div className="absolute -bottom-2 -right-2 w-12 h-12 rounded-2xl bg-white shadow-xl flex items-center justify-center">
+                <Play className="w-6 h-6 text-primary fill-current" />
               </div>
             </div>
-          )}
+            <div className="space-y-3">
+              <h1 className="text-3xl font-bold tracking-tight">Search your vibe</h1>
+              <p className="text-muted-foreground text-lg max-w-xs mx-auto">
+                Discover millions of tracks. Play instantly, download for later.
+              </p>
+            </div>
+          </div>
+        )}
 
-          {query && (
-            <div className="py-6 space-y-8">
-              <div className="flex items-end justify-between">
-                <h2 className="text-2xl font-bold">Search results for "{query}"</h2>
-                {loading && <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />}
+        {query && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">Results for "{query}"</h2>
+              {loading && <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />}
+            </div>
+
+            {results.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
+                {results.map((song) => (
+                  <SongCard
+                    key={song.id}
+                    song={song}
+                    isActive={currentSong?.id === song.id}
+                    songs={results}
+                  />
+                ))}
               </div>
-
-              {results.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-                  {results.map((song) => (
-                    <SongCard
-                      key={song.id}
-                      song={song}
-                      isActive={currentSong?.id === song.id}
-                      songs={results}
-                    />
-                  ))}
+            ) : (
+              !loading && (
+                <div className="flex flex-col items-center justify-center py-20 text-center opacity-60">
+                  <p>No results found. Try something else.</p>
                 </div>
-              ) : (
-                !loading && (
-                  <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <p className="text-muted-foreground">No songs found. Try another search.</p>
-                  </div>
-                )
-              )}
-            </div>
-          )}
-        </ScrollArea>
-      </main>
+              )
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

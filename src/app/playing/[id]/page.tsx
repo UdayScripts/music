@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
@@ -7,7 +6,7 @@ import { useMusic } from "@/context/MusicContext";
 import { getSongById } from "@/lib/api";
 import { Song } from "@/types/music";
 import Image from "next/image";
-import { ChevronLeft, Download, Heart, Share2 } from "lucide-react";
+import { ChevronDown, Download, Heart, Share2, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Controls } from "@/components/AudioPlayer/Controls";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,7 +38,6 @@ export default function PlayingPage() {
     async function fetchSong() {
       const songId = id as string;
       
-      // If this song is already the current playing song, use it immediately
       if (currentSong?.id === songId) {
         setSongData(currentSong);
         setLoading(false);
@@ -47,7 +45,6 @@ export default function PlayingPage() {
         return;
       }
 
-      // Avoid refetching if we already started fetching this ID
       if (fetchedId.current === songId) return;
       
       setLoading(true);
@@ -57,7 +54,6 @@ export default function PlayingPage() {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
-          // If no song is playing or it's a different one, start playing this one
           if (currentSong?.id !== song.id) {
             playSong(song);
           }
@@ -80,11 +76,11 @@ export default function PlayingPage() {
 
   if (loading && !songData) {
     return (
-      <div className="min-h-screen bg-background p-8 flex flex-col items-center justify-center space-y-8">
-        <Skeleton className="w-80 h-80 rounded-3xl" />
-        <div className="space-y-4 w-64 text-center">
-          <Skeleton className="h-8 w-full" />
-          <Skeleton className="h-4 w-3/4 mx-auto" />
+      <div className="fixed inset-0 bg-background p-8 flex flex-col items-center justify-center space-y-12 z-50 animate-in fade-in duration-500">
+        <Skeleton className="w-full max-w-sm aspect-square rounded-[2.5rem]" />
+        <div className="space-y-4 w-full max-w-sm text-center">
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-6 w-2/3 mx-auto rounded-xl" />
         </div>
       </div>
     );
@@ -92,77 +88,84 @@ export default function PlayingPage() {
 
   if (!songData) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center space-y-4">
-        <p className="text-muted-foreground">Song not found</p>
-        <Button onClick={() => router.push('/')}>Return to Search</Button>
+      <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center space-y-6">
+        <p className="text-muted-foreground text-lg">Song details could not be loaded</p>
+        <Button onClick={() => router.push('/')} className="rounded-2xl h-12 px-8">Return to Search</Button>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/30 to-background flex flex-col overflow-hidden">
-      <header className="p-6 flex items-center justify-between z-10">
-        <Button variant="ghost" size="icon" onClick={() => router.push('/')} className="rounded-full bg-background/20 backdrop-blur-sm hover:bg-background/40">
-          <ChevronLeft className="w-6 h-6" />
+    <div className="fixed inset-0 bg-background flex flex-col z-[60] overflow-hidden animate-in slide-in-from-bottom duration-500">
+      <header className="px-6 py-6 flex items-center justify-between">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-2xl h-12 w-12 bg-secondary/50 text-foreground">
+          <ChevronDown className="w-6 h-6" />
         </Button>
         <div className="text-center">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary-foreground/70 mb-1">Now Playing</h2>
-          <p className="text-xs font-medium text-primary-foreground truncate max-w-[200px]">{songData.album}</p>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-1">Playing from search</h2>
+          <p className="text-[11px] font-semibold text-foreground truncate max-w-[150px]">{songData.album}</p>
         </div>
-        <Button variant="ghost" size="icon" className="rounded-full bg-background/20 backdrop-blur-sm">
-          <Share2 className="w-5 h-5" />
+        <Button variant="ghost" size="icon" className="rounded-2xl h-12 w-12 bg-secondary/50 text-foreground">
+          <MoreVertical className="w-5 h-5" />
         </Button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-8 pb-32">
-        <div className="w-full max-w-md flex flex-col items-center space-y-10">
-          <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10">
+      <main className="flex-1 flex flex-col items-center justify-center px-8 pb-12 overflow-y-auto">
+        <div className="w-full max-w-md flex flex-col items-center gap-10">
+          <div className="relative w-full aspect-square rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.15)] ring-1 ring-black/[0.03]">
             <Image
               src={songData.image}
               alt={songData.song}
               fill
               className="object-cover"
               priority
-              sizes="(max-width: 768px) 100vw, 400px"
+              sizes="(max-width: 768px) 100vw, 512px"
             />
           </div>
 
-          <div className="w-full space-y-2">
+          <div className="w-full space-y-1">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <h1 className="text-3xl font-bold truncate tracking-tight">{songData.song}</h1>
-                <p className="text-lg text-muted-foreground truncate">{songData.primary_artists}</p>
+                <h1 className="text-3xl font-extrabold truncate tracking-tight text-foreground">{songData.song}</h1>
+                <p className="text-lg text-muted-foreground font-semibold truncate">{songData.primary_artists}</p>
               </div>
-              <Button variant="ghost" size="icon" className="text-primary hover:text-primary/80 shrink-0">
-                <Heart className="w-8 h-8" />
+              <Button variant="ghost" size="icon" className="text-primary h-12 w-12 rounded-2xl bg-primary/5 hover:bg-primary/10">
+                <Heart className="w-7 h-7" />
               </Button>
             </div>
           </div>
 
-          <div className="w-full pt-4">
-            <Controls
-              isPlaying={isPlaying}
-              onPlayPause={togglePlay}
-              onSkipNext={nextSong}
-              onSkipBack={prevSong}
-              currentTime={currentTime}
-              duration={duration}
-              onSeek={seek}
-              volume={volume}
-              onVolumeChange={handleVolumeChange}
-              isMuted={isMuted}
-              onToggleMute={toggleMute}
-            />
-          </div>
+          <Controls
+            layout="full"
+            isPlaying={isPlaying}
+            onPlayPause={togglePlay}
+            onSkipNext={nextSong}
+            onSkipBack={prevSong}
+            currentTime={currentTime}
+            duration={duration}
+            onSeek={seek}
+            volume={volume}
+            onVolumeChange={handleVolumeChange}
+            isMuted={isMuted}
+            onToggleMute={toggleMute}
+          />
 
-          <div className="pt-6">
+          <div className="w-full grid grid-cols-2 gap-4 mt-4">
             <Button 
               onClick={handleDownload}
               size="lg"
-              className="rounded-full px-10 h-14 text-base font-semibold gap-3 bg-primary hover:bg-primary/90 shadow-xl shadow-primary/20 transition-all hover:scale-105"
+              className="rounded-3xl h-14 text-base font-bold gap-3 bg-primary hover:bg-primary shadow-xl shadow-primary/20 transition-all active:scale-95"
             >
               <Download className="w-5 h-5" />
-              Download MP3
+              Download
+            </Button>
+            <Button 
+              variant="secondary"
+              size="lg"
+              className="rounded-3xl h-14 text-base font-bold gap-3 bg-secondary/80 hover:bg-secondary shadow-lg shadow-black/[0.02] transition-all active:scale-95"
+            >
+              <Share2 className="w-5 h-5" />
+              Share
             </Button>
           </div>
         </div>

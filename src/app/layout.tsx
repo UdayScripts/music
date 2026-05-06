@@ -1,12 +1,24 @@
-
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { MusicProvider } from '@/context/MusicContext';
 import { PlayerBar } from '@/components/AudioPlayer/PlayerBar';
 
 export const metadata: Metadata = {
-  title: 'MelodyWave - Immersive Music Experience',
-  description: 'Discover and play your favorite music with AI-powered suggestions.',
+  title: 'MelodyWave - Music Explorer',
+  description: 'Search, play, and download your favorite tracks.',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'MelodyWave',
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({
@@ -15,18 +27,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased selection:bg-accent/30">
+      <body className="font-sans antialiased selection:bg-primary/20 bg-background">
         <MusicProvider>
-          <div className="flex flex-col min-h-screen">
-            <div className="flex-1">
+          <div className="flex flex-col min-h-[100dvh]">
+            <main className="flex-1 pb-24">
               {children}
-            </div>
+            </main>
             <PlayerBar />
           </div>
         </MusicProvider>
