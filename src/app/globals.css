@@ -32,13 +32,32 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground min-h-screen;
-    background: radial-gradient(circle at top left, hsl(262, 83%, 98%), transparent),
-                radial-gradient(circle at bottom right, hsl(220, 33%, 96%), transparent),
-                hsl(220, 33%, 98%);
+    @apply text-foreground min-h-screen relative overflow-x-hidden;
+    background: hsl(220 33% 98%);
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.particle {
+  @apply fixed pointer-events-none rounded-full mix-blend-multiply filter blur-[100px] opacity-40 animate-none;
+  z-index: -1;
+  animation: float 25s ease-in-out infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+  animation-delay: 4s;
 }
 
 ::-webkit-scrollbar {
