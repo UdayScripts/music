@@ -1,97 +1,51 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { Song } from "@/types/music";
+import React from "react";
+import { useMusic } from "@/context/MusicContext";
 import { Controls } from "./Controls";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Download, Maximize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePathname, useRouter } from "next/navigation";
 
-interface PlayerBarProps {
-  currentSong: Song | null;
-  onNext?: () => void;
-  onPrev?: () => void;
-}
-
-export function PlayerBar({ currentSong, onNext, onPrev }: PlayerBarProps) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.7);
-  const [isMuted, setIsMuted] = useState(false);
-
-  useEffect(() => {
-    if (currentSong && audioRef.current) {
-      audioRef.current.src = currentSong.media_url;
-      audioRef.current.play().catch(() => {
-        setIsPlaying(false);
-      });
-      setIsPlaying(true);
-    }
-  }, [currentSong]);
-
-  const handlePlayPause = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  const handleTimeUpdate = () => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-    }
-  };
-
-  const handleLoadedMetadata = () => {
-    if (audioRef.current) {
-      setDuration(audioRef.current.duration);
-    }
-  };
-
-  const handleSeek = (value: number) => {
-    if (audioRef.current) {
-      audioRef.current.currentTime = value;
-      setCurrentTime(value);
-    }
-  };
-
-  const handleVolumeChange = (value: number) => {
-    setVolume(value);
-    if (audioRef.current) {
-      audioRef.current.volume = value;
-    }
-  };
-
-  const handleToggleMute = () => {
-    setIsMuted(!isMuted);
-    if (audioRef.current) {
-      audioRef.current.muted = !isMuted;
-    }
-  };
-
-  const handleDownload = () => {
-    if (currentSong) {
-      window.open(currentSong.media_url, '_blank');
-    }
-  };
+export function PlayerBar() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { 
+    currentSong, 
+    isPlaying, 
+    togglePlay, 
+    nextSong, 
+    prevSong,
+    currentTime,
+    duration,
+    seek,
+    volume,
+    handleVolumeChange,
+    isMuted,
+    toggleMute
+  } = useMusic();
 
   if (!currentSong) return null;
+  
+  // Hide small bar on the full-screen playing page
+  if (pathname?.startsWith('/playing/')) return null;
+
+  const handleDownload = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    window.open(currentSong.media_url, '_blank');
+  };
+
+  const expandPlayer = () => {
+    router.push(`/playing/${currentSong.id}`);
+  };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-24 bg-card/90 backdrop-blur-xl border-t border-border z-50 px-4 md:px-8 py-2 flex items-center justify-between animate-in slide-in-from-bottom duration-500">
-      <audio
-        ref={audioRef}
-        onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleLoadedMetadata}
-        onEnded={onNext}
-      />
-
+    <div 
+      className="fixed bottom-0 left-0 right-0 h-24 bg-card/90 backdrop-blur-xl border-t border-border z-50 px-4 md:px-8 py-2 flex items-center justify-between animate-in slide-in-from-bottom duration-500 cursor-pointer"
+      onClick={expandPlayer}
+    >
       {/* Song Info */}
       <div className="flex items-center gap-4 w-1/4 min-w-[200px]">
         <div className="relative w-14 h-14 rounded-md overflow-hidden shadow-md flex-shrink-0">
@@ -110,22 +64,32 @@ export function PlayerBar({ currentSong, onNext, onPrev }: PlayerBarProps) {
       </div>
 
       {/* Main Controls */}
-      <Controls
-        isPlaying={isPlaying}
-        onPlayPause={handlePlayPause}
-        onSkipNext={onNext}
-        onSkipBack={onPrev}
-        currentTime={currentTime}
-        duration={duration}
-        onSeek={handleSeek}
-        volume={volume}
-        onVolumeChange={handleVolumeChange}
-        isMuted={isMuted}
-        onToggleMute={handleToggleMute}
-      />
+      <div className="flex-1 max-w-2xl px-4" onClick={(e) => e.stopPropagation()}>
+        <Controls
+          isPlaying={isPlaying}
+          onPlayPause={togglePlay}
+          onSkipNext={nextSong}
+          onSkipBack={prevSong}
+          currentTime={currentTime}
+          duration={duration}
+          onSeek={seek}
+          volume={volume}
+          onVolumeChange={handleVolumeChange}
+          isMuted={isMuted}
+          onToggleMute={toggleMute}
+        />
+      </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-end w-1/4">
+      <div className="flex items-center justify-end w-1/4 gap-2" onClick={(e) => e.stopPropagation()}>
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={expandPlayer}
+          className="hidden md:flex text-muted-foreground hover:text-primary"
+        >
+          <Maximize2 className="w-5 h-5" />
+        </Button>
         <Button 
           variant="outline" 
           size="sm" 

@@ -2,19 +2,19 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Music, Download } from "lucide-react";
+import { Search, Music } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchMusic } from "@/lib/api";
 import { Song } from "@/types/music";
 import { SongCard } from "@/components/SongGrid/SongCard";
-import { PlayerBar } from "@/components/AudioPlayer/PlayerBar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useMusic } from "@/context/MusicContext";
 
 export default function MelodyWave() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Song[]>([]);
   const [loading, setLoading] = useState(false);
-  const [currentSong, setCurrentSong] = useState<Song | null>(null);
+  const { currentSong } = useMusic();
 
   const performSearch = async (searchQuery: string) => {
     if (!searchQuery.trim()) return;
@@ -35,26 +35,6 @@ export default function MelodyWave() {
     }, 500);
     return () => clearTimeout(timer);
   }, [query]);
-
-  const handleSongSelect = (song: Song) => {
-    setCurrentSong(song);
-  };
-
-  const handleNext = () => {
-    if (!currentSong) return;
-    const currentIndex = results.findIndex(s => s.id === currentSong.id);
-    if (currentIndex < results.length - 1) {
-      setCurrentSong(results[currentIndex + 1]);
-    }
-  };
-
-  const handlePrev = () => {
-    if (!currentSong) return;
-    const currentIndex = results.findIndex(s => s.id === currentSong.id);
-    if (currentIndex > 0) {
-      setCurrentSong(results[currentIndex - 1]);
-    }
-  };
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
@@ -118,7 +98,7 @@ export default function MelodyWave() {
                       key={song.id}
                       song={song}
                       isActive={currentSong?.id === song.id}
-                      onClick={handleSongSelect}
+                      songs={results}
                     />
                   ))}
                 </div>
@@ -132,12 +112,6 @@ export default function MelodyWave() {
             </div>
           )}
         </ScrollArea>
-
-        <PlayerBar 
-          currentSong={currentSong} 
-          onNext={handleNext}
-          onPrev={handlePrev}
-        />
       </main>
     </div>
   );
