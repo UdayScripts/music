@@ -1,0 +1,56 @@
+"use client";
+
+import React from "react";
+import { Song } from "@/types/music";
+import Image from "next/image";
+import { Play } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
+interface SongCardProps {
+  song: Song;
+  isActive?: boolean;
+  onClick: (song: Song) => void;
+}
+
+export function SongCard({ song, isActive, onClick }: SongCardProps) {
+  return (
+    <Card
+      className={cn(
+        "group relative p-3 bg-card/40 border-none hover:bg-card/80 transition-all duration-300 cursor-pointer overflow-hidden",
+        isActive && "bg-primary/10 ring-1 ring-primary/50"
+      )}
+      onClick={() => onClick(song)}
+    >
+      <div className="relative aspect-square rounded-md overflow-hidden mb-3">
+        <Image
+          src={song.image}
+          alt={song.song}
+          fill
+          className="object-cover transition-transform duration-500 group-hover:scale-110"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        />
+        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-accent flex items-center justify-center text-accent-foreground shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+            <Play className="w-6 h-6 fill-current ml-1" />
+          </div>
+        </div>
+        {isActive && (
+          <div className="absolute top-2 right-2 flex gap-1 items-end h-3">
+            <div className="w-1 bg-accent animate-bounce [animation-delay:-0.3s]" style={{ height: '60%' }} />
+            <div className="w-1 bg-accent animate-bounce [animation-delay:-0.1s]" style={{ height: '100%' }} />
+            <div className="w-1 bg-accent animate-bounce [animation-delay:-0.2s]" style={{ height: '80%' }} />
+          </div>
+        )}
+      </div>
+      <div className="space-y-1">
+        <h3 className="font-medium text-sm line-clamp-1 group-hover:text-accent transition-colors">
+          {song.song}
+        </h3>
+        <p className="text-xs text-muted-foreground line-clamp-1">
+          {song.primary_artists}
+        </p>
+      </div>
+    </Card>
+  );
+}
