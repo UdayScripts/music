@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
@@ -10,6 +11,7 @@ import { ChevronDown, Download, Heart, Share2, MoreVertical } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Controls } from "@/components/AudioPlayer/Controls";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Visualizer } from "@/components/AudioPlayer/Visualizer";
 
 export default function PlayingPage() {
   const { id } = useParams();
@@ -114,8 +116,8 @@ export default function PlayingPage() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-start overflow-y-auto px-8 py-8 md:py-12">
-        <div className="w-full max-w-md flex flex-col items-center gap-10 md:gap-12">
-          {/* Main Album Art Card - Massive Glass Effect */}
+        <div className="w-full max-w-md flex flex-col items-center gap-8 md:gap-10">
+          {/* Main Album Art Card */}
           <div className="relative w-full aspect-square rounded-[3.5rem] overflow-hidden shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] ring-1 ring-white/50 bg-white/20 p-2">
             <div className="relative w-full h-full rounded-[3rem] overflow-hidden shadow-inner">
               <Image
@@ -129,18 +131,14 @@ export default function PlayingPage() {
             </div>
           </div>
 
-          <div className="w-full space-y-2 text-center md:text-left">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <h1 className="text-3xl md:text-4xl font-black truncate tracking-tight text-foreground leading-tight">{activeSong.song}</h1>
-                <p className="text-lg md:text-xl text-primary font-bold truncate opacity-80">{activeSong.primary_artists}</p>
-              </div>
-              <div className="flex justify-center md:justify-end">
-                <Button variant="ghost" size="icon" className="text-primary h-14 w-14 rounded-3xl bg-white/40 border border-white/60 shadow-xl backdrop-blur-xl hover:bg-white/60">
-                  <Heart className="w-8 h-8" />
-                </Button>
-              </div>
-            </div>
+          <div className="w-full space-y-2 text-center">
+            <h1 className="text-3xl font-black truncate tracking-tight text-foreground leading-tight">{activeSong.song}</h1>
+            <p className="text-lg text-primary font-bold truncate opacity-80">{activeSong.primary_artists}</p>
+          </div>
+
+          {/* Real Music Waves */}
+          <div className="w-full py-2">
+            <Visualizer />
           </div>
 
           <div className="w-full bg-white/30 backdrop-blur-xl rounded-[2.5rem] p-6 border border-white/50 shadow-xl">

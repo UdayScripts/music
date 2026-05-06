@@ -19,6 +19,7 @@ interface MusicContextType {
   isMuted: boolean;
   toggleMute: () => void;
   queue: Song[];
+  analyser: AnalyserNode | null;
 }
 
 const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -31,14 +32,44 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
   const [queue, setQueue] = useState<Song[]>([]);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      audioRef.current = new Audio();
+      const audio = new Audio();
+      audio.crossOrigin = "anonymous";
+      audioRef.current = audio;
       
-      const audio = audioRef.current;
+      const setupAudioContext = () => {
+        if (!audioContextRef.current) {
+          const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+          const ctx = new AudioContextClass();
+          const analyserNode = ctx.createAnalyser();
+          analyserNode.fftSize = 256;
+          
+          const source = ctx.createMediaElementSource(audio);
+          source.connect(analyserNode);
+          analyserNode.connect(ctx.destination);
+          
+          audioContextRef.current = ctx;
+          sourceRef.current = source;
+          setAnalyser(analyserNode);
+        }
+        
+        if (audioContextRef.current?.state === 'suspended') {
+          audioContextRef.current.resume();
+        }
+      };
+
+      const onInteraction = () => {
+        setupAudioContext();
+        window.removeEventListener('click', onInteraction);
+      };
+      window.addEventListener('click', onInteraction);
       
       audio.addEventListener("timeupdate", () => setCurrentTime(audio.currentTime));
       audio.addEventListener("loadedmetadata", () => setDuration(audio.duration));
@@ -47,6 +78,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       return () => {
         audio.pause();
         audio.src = "";
+        window.removeEventListener('click', onInteraction);
       };
     }
   }, []);
@@ -71,6 +103,10 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     audioRef.current.src = song.media_url;
     audioRef.current.play().catch(() => setIsPlaying(false));
     setIsPlaying(true);
+
+    if (audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
   };
 
   const togglePlay = () => {
@@ -81,6 +117,10 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       audioRef.current.play();
     }
     setIsPlaying(!isPlaying);
+    
+    if (audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
   };
 
   const nextSong = () => {
@@ -125,7 +165,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         handleVolumeChange,
         isMuted,
         toggleMute,
-        queue
+        queue,
+        analyser
       }}
     >
       {children}
