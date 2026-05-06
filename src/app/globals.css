@@ -33,21 +33,21 @@
   }
   body {
     @apply text-foreground min-h-screen relative overflow-x-hidden antialiased;
-    background: #fdfdfd;
+    background: #fcfcfc;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
 @keyframes float {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(15px, -15px) scale(1.05); }
+  50% { transform: translate(20px, -20px) scale(1.1); }
   100% { transform: translate(0, 0) scale(1); }
 }
 
 .particle {
-  @apply fixed pointer-events-none rounded-full filter blur-[120px] opacity-20;
+  @apply fixed pointer-events-none rounded-full filter blur-[100px] opacity-[0.15];
   z-index: -1;
-  animation: float 20s ease-in-out infinite;
+  animation: float 25s ease-in-out infinite;
 }
 
 ::-webkit-scrollbar {
@@ -63,7 +63,7 @@
 }
 
 .glass-card {
-  @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-sm;
+  @apply bg-white/50 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_0_rgba(0,0,0,0.05)];
 }
 
 .minimal-button {

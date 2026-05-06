@@ -4,7 +4,6 @@ import React from "react";
 import { Song } from "@/types/music";
 import Image from "next/image";
 import { Play } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
@@ -26,19 +25,22 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
 
   return (
     <div
-      className="group cursor-pointer space-y-3"
+      className={cn(
+        "group cursor-pointer p-3 rounded-[2rem] transition-all duration-300 glass-card hover:translate-y-[-4px]",
+        isActive && "ring-2 ring-primary/20 bg-white/80"
+      )}
       onClick={handleCardClick}
     >
-      <div className="relative aspect-square rounded-3xl overflow-hidden shadow-sm transition-all duration-300 group-hover:shadow-xl group-hover:shadow-primary/5 group-hover:-translate-y-1">
+      <div className="relative aspect-square rounded-[1.5rem] overflow-hidden shadow-sm mb-3">
         <Image
           src={song.image}
           alt={song.song}
           fill
-          className="object-cover"
+          className="object-cover transition-transform duration-500 group-hover:scale-110"
           sizes="(max-width: 768px) 50vw, 250px"
         />
-        <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-xl">
+        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+          <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-xl">
             <Play className="w-5 h-5 text-primary fill-current ml-0.5" />
           </div>
         </div>
@@ -50,7 +52,7 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
           </div>
         )}
       </div>
-      <div className="px-1">
+      <div className="px-1 space-y-1">
         <h3 className={cn(
           "font-bold text-sm truncate leading-tight",
           isActive ? "text-primary" : "text-foreground/90"

@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Maximize2, Play, Pause } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export function PlayerBar() {
   const pathname = usePathname();
@@ -30,7 +31,7 @@ export function PlayerBar() {
 
   return (
     <div 
-      className="fixed bottom-6 left-6 right-6 h-20 bg-white/80 backdrop-blur-2xl border border-white/40 z-50 px-4 flex items-center justify-between rounded-3xl shadow-xl shadow-black/5 animate-in slide-in-from-bottom-8 duration-500"
+      className="fixed bottom-6 left-6 right-6 h-20 glass-card z-50 px-4 flex items-center justify-between rounded-[2rem] overflow-hidden animate-in slide-in-from-bottom-8 duration-500 cursor-pointer"
       onClick={() => router.push(`/playing/${currentSong.id}`)}
     >
       <div className="flex items-center gap-3 w-2/3 md:w-1/4 overflow-hidden">
@@ -69,7 +70,7 @@ export function PlayerBar() {
           variant="ghost" 
           size="icon" 
           onClick={togglePlay}
-          className="h-10 w-10 text-primary bg-primary/5 rounded-xl md:hidden"
+          className="h-10 w-10 text-primary bg-primary/5 rounded-xl md:hidden minimal-button"
         >
           {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
         </Button>
@@ -77,7 +78,7 @@ export function PlayerBar() {
           variant="ghost" 
           size="icon" 
           onClick={() => router.push(`/playing/${currentSong.id}`)}
-          className="hidden md:flex text-muted-foreground hover:text-primary rounded-xl"
+          className="hidden md:flex text-muted-foreground hover:text-primary rounded-xl minimal-button"
         >
           <Maximize2 className="w-5 h-5" />
         </Button>
