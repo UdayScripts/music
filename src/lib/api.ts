@@ -1,6 +1,6 @@
 import { Song } from "@/types/music";
 
-const BASE_URL = "https://saavn.dev/api/search/songs?query=";
+const BASE_URL = "https://music.udayscriptsx.workers.dev/?query=";
 
 export async function searchMusic(query: string): Promise<Song[]> {
   if (!query) return [];
@@ -12,29 +12,27 @@ export async function searchMusic(query: string): Promise<Song[]> {
       throw new Error(`Failed to fetch music: ${response.statusText}`);
     }
     
-    const json = await response.json();
+    const data = await response.json();
     
-    // Check if the API returned a successful structure
-    if (json.status === "success" && json.data && Array.isArray(json.data.results)) {
-      return json.data.results.map((item: any) => ({
-        id: item.id,
-        song: item.name || "Unknown Title",
-        album: item.album?.name || "Unknown Album",
-        image: item.image?.[item.image.length - 1]?.link || item.image?.[0]?.link || "",
-        primary_artists: item.primaryArtists || "Unknown Artist",
-        singers: item.singers || "",
-        duration: item.duration || "0",
-        media_preview_url: item.downloadUrl?.[0]?.link || "",
-        media_url: item.downloadUrl?.[item.downloadUrl.length - 1]?.link || "",
-        language: item.language || "unknown",
-        year: item.year || "",
-        album_url: item.album?.url || ""
-      }));
-    }
+    // The workers.dev API usually returns an array of results directly or in a results property
+    const results = Array.isArray(data) ? data : (data.results || []);
     
-    return [];
+    return results.map((item: any) => ({
+      id: item.id || Math.random().toString(36).substr(2, 9),
+      song: item.song || item.name || "Unknown Title",
+      album: item.album || (item.album?.name) || "Unknown Album",
+      image: item.image || (Array.isArray(item.image) ? item.image[item.image.length - 1]?.link : ""),
+      primary_artists: item.primary_artists || item.primaryArtists || "Unknown Artist",
+      singers: item.singers || "",
+      duration: item.duration || "0",
+      media_preview_url: item.media_url || item.downloadUrl?.[0]?.link || "",
+      media_url: item.media_url || (Array.isArray(item.downloadUrl) ? item.downloadUrl[item.downloadUrl.length - 1]?.link : ""),
+      language: item.language || "unknown",
+      year: item.year || "",
+      album_url: item.album_url || item.album?.url || ""
+    }));
+    
   } catch (error) {
-    // We log to the console for developer debugging, but handle it gracefully for the UI
     console.error("Error searching music:", error);
     return [];
   }
