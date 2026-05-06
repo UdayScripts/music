@@ -13,20 +13,17 @@ import { useMusic } from "@/context/MusicContext";
 interface SongCardProps {
   song: Song;
   isActive?: boolean;
-  onClick?: (song: Song) => void;
   songs?: Song[];
 }
 
-export function SongCard({ song, isActive, onClick, songs = [] }: SongCardProps) {
+export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
   const router = useRouter();
   const { playSong } = useMusic();
 
   const handleCardClick = () => {
-    if (onClick) {
-      onClick(song);
-    } else {
-      router.push(`/playing/${song.id}`);
-    }
+    // Set as current song immediately to prevent "wrong song" on navigation
+    playSong(song, songs);
+    router.push(`/playing/${song.id}`);
   };
 
   const handlePlayClick = (e: React.MouseEvent) => {
@@ -42,12 +39,12 @@ export function SongCard({ song, isActive, onClick, songs = [] }: SongCardProps)
   return (
     <Card
       className={cn(
-        "group relative p-3 bg-white border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 cursor-pointer overflow-hidden rounded-2xl",
+        "group relative p-3 bg-white border-transparent hover:border-primary/10 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300 cursor-pointer overflow-hidden rounded-[1.5rem]",
         isActive && "bg-primary/5 border-primary/20 shadow-lg shadow-primary/5"
       )}
       onClick={handleCardClick}
     >
-      <div className="relative aspect-square rounded-xl overflow-hidden mb-3 shadow-sm">
+      <div className="relative aspect-square rounded-[1rem] overflow-hidden mb-3 shadow-sm bg-secondary/30">
         <Image
           src={song.image}
           alt={song.song}
@@ -85,8 +82,8 @@ export function SongCard({ song, isActive, onClick, songs = [] }: SongCardProps)
           <Download className="w-4 h-4" />
         </Button>
       </div>
-      <div className="space-y-0.5">
-        <h3 className="font-semibold text-sm line-clamp-1 group-hover:text-primary transition-colors">
+      <div className="space-y-0.5 px-1">
+        <h3 className="font-bold text-sm line-clamp-1 group-hover:text-primary transition-colors tracking-tight">
           {song.song}
         </h3>
         <p className="text-[11px] text-muted-foreground line-clamp-1 font-medium">

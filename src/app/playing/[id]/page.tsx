@@ -38,6 +38,7 @@ export default function PlayingPage() {
     async function fetchSong() {
       const songId = id as string;
       
+      // If context already has this song, use it immediately
       if (currentSong?.id === songId) {
         setSongData(currentSong);
         setLoading(false);
@@ -45,6 +46,7 @@ export default function PlayingPage() {
         return;
       }
 
+      // Avoid refetching the same ID
       if (fetchedId.current === songId) return;
       
       setLoading(true);
@@ -54,7 +56,8 @@ export default function PlayingPage() {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
-          if (currentSong?.id !== song.id) {
+          // Only auto-play if nothing is currently playing or it's a new song
+          if (!currentSong || currentSong.id !== song.id) {
             playSong(song);
           }
         }
@@ -66,17 +69,18 @@ export default function PlayingPage() {
     }
 
     fetchSong();
-  }, [id, currentSong?.id, playSong]);
+  }, [id, currentSong, playSong]);
 
   const handleDownload = () => {
-    if (songData) {
-      window.open(songData.media_url, '_blank');
+    const song = songData || currentSong;
+    if (song) {
+      window.open(song.media_url, '_blank');
     }
   };
 
-  if (loading && !songData) {
+  if (loading && !songData && !currentSong) {
     return (
-      <div className="fixed inset-0 bg-background p-8 flex flex-col items-center justify-center space-y-12 z-50 animate-in fade-in duration-500">
+      <div className="fixed inset-0 bg-background p-8 flex flex-col items-center justify-center space-y-12 z-50">
         <Skeleton className="w-full max-w-sm aspect-square rounded-[2.5rem]" />
         <div className="space-y-4 w-full max-w-sm text-center">
           <Skeleton className="h-10 w-full rounded-xl" />
@@ -86,7 +90,9 @@ export default function PlayingPage() {
     );
   }
 
-  if (!songData) {
+  const activeSong = songData || currentSong;
+
+  if (!activeSong) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center space-y-6">
         <p className="text-muted-foreground text-lg">Song details could not be loaded</p>
@@ -102,8 +108,8 @@ export default function PlayingPage() {
           <ChevronDown className="w-6 h-6" />
         </Button>
         <div className="text-center">
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-1">Playing from search</h2>
-          <p className="text-[11px] font-semibold text-foreground truncate max-w-[150px]">{songData.album}</p>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground mb-1">Now Playing</h2>
+          <p className="text-[11px] font-semibold text-foreground truncate max-w-[150px]">{activeSong.album}</p>
         </div>
         <Button variant="ghost" size="icon" className="rounded-2xl h-12 w-12 bg-secondary/50 text-foreground">
           <MoreVertical className="w-5 h-5" />
@@ -114,8 +120,8 @@ export default function PlayingPage() {
         <div className="w-full max-w-md flex flex-col items-center gap-10">
           <div className="relative w-full aspect-square rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.15)] ring-1 ring-black/[0.03]">
             <Image
-              src={songData.image}
-              alt={songData.song}
+              src={activeSong.image}
+              alt={activeSong.song}
               fill
               className="object-cover"
               priority
@@ -126,8 +132,8 @@ export default function PlayingPage() {
           <div className="w-full space-y-1">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <h1 className="text-3xl font-extrabold truncate tracking-tight text-foreground">{songData.song}</h1>
-                <p className="text-lg text-muted-foreground font-semibold truncate">{songData.primary_artists}</p>
+                <h1 className="text-3xl font-extrabold truncate tracking-tight text-foreground">{activeSong.song}</h1>
+                <p className="text-lg text-muted-foreground font-semibold truncate">{activeSong.primary_artists}</p>
               </div>
               <Button variant="ghost" size="icon" className="text-primary h-12 w-12 rounded-2xl bg-primary/5 hover:bg-primary/10">
                 <Heart className="w-7 h-7" />
