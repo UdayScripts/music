@@ -42,28 +42,28 @@ export function PlayerBar() {
 
   return (
     <div 
-      className="fixed bottom-0 left-0 right-0 h-20 md:h-24 bg-white/80 backdrop-blur-2xl border-t border-border/50 z-50 px-4 md:px-8 flex items-center justify-between animate-in slide-in-from-bottom duration-500 shadow-[0_-8px_30px_rgb(0,0,0,0.04)]"
+      className="fixed bottom-4 left-4 right-4 h-22 md:h-26 bg-white/60 backdrop-blur-3xl border border-white/60 z-50 px-5 md:px-8 flex items-center justify-between animate-in slide-in-from-bottom-full duration-700 shadow-[0_20px_50px_rgba(0,0,0,0.1)] rounded-[2.5rem]"
       onClick={expandPlayer}
     >
       {/* Mobile-Friendly Song Info */}
-      <div className="flex items-center gap-3 w-1/2 md:w-1/4">
-        <div className="relative w-12 h-12 md:w-14 md:h-14 rounded-xl overflow-hidden shadow-lg flex-shrink-0 border border-black/5">
+      <div className="flex items-center gap-4 w-1/2 md:w-1/4">
+        <div className="relative w-14 h-14 md:w-16 md:h-16 rounded-2xl overflow-hidden shadow-2xl flex-shrink-0 border-2 border-white/50 bg-secondary/50">
           <Image
             src={currentSong.image}
             alt={currentSong.song}
             fill
             className="object-cover"
-            sizes="56px"
+            sizes="64px"
           />
         </div>
         <div className="flex flex-col truncate">
-          <h3 className="text-sm font-bold truncate tracking-tight">{currentSong.song}</h3>
-          <p className="text-[11px] text-muted-foreground truncate font-medium">{currentSong.primary_artists}</p>
+          <h3 className="text-base font-black truncate tracking-tight leading-tight">{currentSong.song}</h3>
+          <p className="text-[11px] text-primary truncate font-bold uppercase tracking-wider opacity-80">{currentSong.primary_artists}</p>
         </div>
       </div>
 
       {/* Main Controls (Desktop only) */}
-      <div className="hidden md:block flex-1 max-w-2xl px-8" onClick={(e) => e.stopPropagation()}>
+      <div className="hidden md:block flex-1 max-w-2xl px-12" onClick={(e) => e.stopPropagation()}>
         <Controls
           isPlaying={isPlaying}
           onPlayPause={togglePlay}
@@ -80,32 +80,32 @@ export function PlayerBar() {
       </div>
 
       {/* Mobile Play/Pause & Actions */}
-      <div className="flex items-center justify-end w-1/2 md:w-1/4 gap-1 md:gap-3" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-end w-1/2 md:w-1/4 gap-2 md:gap-4" onClick={(e) => e.stopPropagation()}>
         <Button 
           variant="ghost" 
           size="icon" 
           onClick={togglePlay}
-          className="md:hidden text-primary h-11 w-11 hover:bg-primary/5 active:scale-90 transition-transform"
+          className="md:hidden text-primary h-12 w-12 bg-white/40 border border-white/60 rounded-2xl shadow-lg active:scale-90 transition-transform"
         >
-          {isPlaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 fill-current ml-1" />}
+          {isPlaying ? <Pause className="w-7 h-7 fill-current" /> : <Play className="w-7 h-7 fill-current ml-1" />}
         </Button>
         
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-3">
           <Button 
             variant="ghost" 
             size="icon" 
             onClick={expandPlayer}
-            className="text-muted-foreground hover:text-primary rounded-xl"
+            className="text-muted-foreground hover:text-primary rounded-2xl h-11 w-11 hover:bg-white/40 transition-all"
           >
-            <Maximize2 className="w-5 h-5" />
+            <Maximize2 className="w-6 h-6" />
           </Button>
           <Button 
             variant="secondary" 
-            size="sm" 
-            className="gap-2 rounded-xl h-10 px-4 font-semibold text-primary bg-primary/10 hover:bg-primary/20 transition-all active:scale-95" 
+            size="lg" 
+            className="gap-2 rounded-2xl h-12 px-6 font-black text-primary bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-all active:scale-95" 
             onClick={handleDownload}
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-5 h-5" />
             Download
           </Button>
         </div>
@@ -113,18 +113,18 @@ export function PlayerBar() {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="md:hidden text-muted-foreground rounded-full" 
+          className="md:hidden text-primary h-12 w-12 bg-primary/10 rounded-2xl border border-primary/20" 
           onClick={handleDownload}
         >
-          <Download className="w-5 h-5" />
+          <Download className="w-6 h-6" />
         </Button>
       </div>
 
       {/* Progress Bar (Mobile Tiny Bottom) */}
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-secondary md:hidden">
+      <div className="absolute bottom-4 left-6 right-6 h-1 bg-white/40 rounded-full md:hidden overflow-hidden">
         <div 
-          className="h-full bg-primary transition-all duration-300" 
-          style={{ width: `${(currentTime / duration) * 100}%` }}
+          className="h-full bg-primary transition-all duration-300 rounded-full shadow-[0_0_10px_rgba(var(--primary),0.5)]" 
+          style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
         />
       </div>
     </div>
