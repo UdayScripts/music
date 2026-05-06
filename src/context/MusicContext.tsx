@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
@@ -44,25 +43,20 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
 
-  // Refs for state values to be used in event listeners to avoid stale closures
-  const queueRef = useRef(queue);
-  const currentSongRef = useRef(currentSong);
-  const shuffleRef = useRef(shuffle);
-  const repeatRef = useRef(repeat);
+  // Refs for event listeners to avoid stale closures
+  const stateRef = useRef({ queue, currentSong, shuffle, repeat });
 
   useEffect(() => {
-    queueRef.current = queue;
-    currentSongRef.current = currentSong;
-    shuffleRef.current = shuffle;
-    repeatRef.current = repeat;
+    stateRef.current = { queue, currentSong, shuffle, repeat };
   }, [queue, currentSong, shuffle, repeat]);
 
   const playSong = useCallback((song: Song, newQueue?: Song[]) => {
     if (!audioRef.current) return;
     
-    if (currentSongRef.current?.id === song.id) {
+    // If it's the same song, just toggle play/pause
+    if (stateRef.current.currentSong?.id === song.id) {
       if (audioRef.current.paused) {
-        audioRef.current.play().catch(() => setIsPlaying(false));
+        audioRef.current.play().catch(console.error);
         setIsPlaying(true);
       } else {
         audioRef.current.pause();
@@ -71,11 +65,12 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    // New song logic
     setCurrentSong(song);
     if (newQueue) setQueue(newQueue);
     
     audioRef.current.src = song.media_url;
-    audioRef.current.play().catch(() => setIsPlaying(false));
+    audioRef.current.play().catch(console.error);
     setIsPlaying(true);
 
     if (audioContextRef.current?.state === 'suspended') {
@@ -84,10 +79,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const nextSong = useCallback(() => {
-    const currentQueue = queueRef.current;
-    const currentS = currentSongRef.current;
-    const isShuffle = shuffleRef.current;
-    const currentRepeat = repeatRef.current;
+    const { queue: currentQueue, currentSong: currentS, shuffle: isShuffle, repeat: currentRepeat } = stateRef.current;
 
     if (currentQueue.length === 0 || !currentS) return;
 
@@ -108,8 +100,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   }, [playSong]);
 
   const prevSong = useCallback(() => {
-    const currentQueue = queueRef.current;
-    const currentS = currentSongRef.current;
+    const { queue: currentQueue, currentSong: currentS } = stateRef.current;
 
     if (currentQueue.length === 0 || !currentS) return;
     const index = currentQueue.findIndex(s => s.id === currentS.id);
@@ -155,7 +146,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       audio.addEventListener("loadedmetadata", () => setDuration(audio.duration));
       
       const handleEnded = () => {
-        if (repeatRef.current === 'one') {
+        if (stateRef.current.repeat === 'one') {
           audio.currentTime = 0;
           audio.play();
         } else {

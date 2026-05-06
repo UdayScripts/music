@@ -33,30 +33,40 @@ export default function PlayingPage() {
   const [songData, setSongData] = useState<Song | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<boolean>(false);
-  const fetchedId = useRef<string | null>(null);
+  const fetchingId = useRef<string | null>(null);
 
+  // Synchronize URL with the currently playing song from context
+  useEffect(() => {
+    if (currentSong && currentSong.id !== id) {
+      router.replace(`/playing/${currentSong.id}`);
+    }
+  }, [currentSong, id, router]);
+
+  // Fetch song data if we land on a URL directly or if it doesn't match current context
   useEffect(() => {
     async function fetchSong() {
       const songId = id as string;
       
+      // If context already has this song, just use it
       if (currentSong?.id === songId) {
-        setSongData(currentSong);
+        setSongData(null); // Clear local fetch state
         setLoading(false);
         setError(false);
-        fetchedId.current = songId;
         return;
       }
 
-      if (fetchedId.current === songId) return;
+      // Prevent duplicate fetches for the same ID
+      if (fetchingId.current === songId) return;
       
       setLoading(true);
       setError(false);
-      fetchedId.current = songId;
+      fetchingId.current = songId;
 
       try {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
+          // Only auto-play if nothing is playing or it's a different song
           if (!currentSong || currentSong.id !== song.id) {
             playSong(song);
           }
@@ -73,7 +83,8 @@ export default function PlayingPage() {
     fetchSong();
   }, [id, currentSong, playSong]);
 
-  const activeSong = songData || (currentSong?.id === id ? currentSong : null);
+  // Priority: 1. Context Song (if IDs match), 2. Fetched Song Data
+  const activeSong = (currentSong?.id === id ? currentSong : null) || songData;
 
   if (loading && !activeSong) {
     return (
@@ -96,7 +107,7 @@ export default function PlayingPage() {
         <div className="space-y-2">
           <h2 className="text-xl font-bold">Song not found</h2>
           <p className="text-sm text-muted-foreground max-w-[240px]">
-            We couldn't retrieve the details for this track. It might have been removed or the link is invalid.
+            We couldn't retrieve the details for this track.
           </p>
         </div>
         <Button 
@@ -116,7 +127,7 @@ export default function PlayingPage() {
   return (
     <div className="fixed inset-0 bg-background flex flex-col z-[60] animate-in slide-in-from-bottom duration-500 overflow-hidden">
       <header className="px-6 py-4 sm:py-8 flex items-center justify-between z-10">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-2xl h-10 w-10 minimal-button">
+        <Button variant="ghost" size="icon" onClick={() => router.push("/")} className="rounded-2xl h-10 w-10 minimal-button">
           <ChevronDown className="w-6 h-6" />
         </Button>
         <div className="text-center">
@@ -127,8 +138,8 @@ export default function PlayingPage() {
 
       <main className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 pb-12 sm:pb-20 overflow-y-auto overflow-x-hidden">
         <div className="w-full max-w-sm flex flex-col items-center gap-8 sm:gap-12">
-          {/* Poster Image Container */}
-          <div className="relative w-full aspect-square max-w-[320px] sm:max-w-none rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden shadow-2xl shadow-black/10 transition-transform duration-700 hover:scale-[1.02]">
+          {/* Minimal Poster Display */}
+          <div className="relative w-full aspect-square max-w-[300px] sm:max-w-none rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-black/5">
             <Image
               src={activeSong.image}
               alt={activeSong.song}
@@ -137,12 +148,14 @@ export default function PlayingPage() {
               priority
               sizes="(max-width: 640px) 280px, 400px"
             />
-            {/* Soft inner shadow for depth */}
-            <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.1)] pointer-events-none" />
+            {/* Subtle overlay for better depth */}
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/5" />
           </div>
 
           <div className="w-full space-y-1 text-center">
-            <h1 className="text-xl sm:text-2xl font-bold truncate leading-tight px-4 text-foreground/90">{activeSong.song}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold truncate leading-tight px-4 text-foreground/90">
+              {activeSong.song}
+            </h1>
             <p className="text-primary font-bold text-xs sm:text-sm truncate opacity-80 uppercase tracking-widest">
               {activeSong.primary_artists}
             </p>
@@ -169,7 +182,7 @@ export default function PlayingPage() {
 
       {/* Background Ambience */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-primary/5 blur-[120px] rounded-full animate-pulse" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-primary/5 blur-[120px] rounded-full" />
       </div>
     </div>
   );
