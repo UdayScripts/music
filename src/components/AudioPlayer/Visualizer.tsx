@@ -22,6 +22,13 @@ export function Visualizer({ children, className }: VisualizerProps) {
     const container = containerRef.current;
     if (!ctx) return;
 
+    // Use higher resolution for Retina displays
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
     const bufferLength = analyser.frequencyBinCount;
     const dataArray = new Uint8Array(bufferLength);
 
@@ -34,30 +41,34 @@ export function Visualizer({ children, className }: VisualizerProps) {
 
       // Calculate average volume/beat intensity
       let sum = 0;
-      for (let i = 0; i < bufferLength; i++) {
+      // Focus on bass/mid frequencies for better beat detection (first half of array)
+      const scanEnd = Math.floor(bufferLength * 0.5);
+      for (let i = 0; i < scanEnd; i++) {
         sum += dataArray[i];
       }
-      const average = sum / bufferLength;
-      const intensity = average / 128; // Normalized intensity 0-2
+      const average = sum / scanEnd;
+      const intensity = average / 140; // Normalized intensity 0-1.x
 
       // 1. Pulsing Effect: Scale the entire container with the beat
-      const scale = 1 + intensity * 0.05;
+      // Keep it subtle for mobile
+      const scale = 1 + intensity * 0.03;
       container.style.transform = `scale(${scale})`;
       
       // 2. RGB Glow Pulse: Update intensity-based effects
-      const glowIntensity = intensity * 40;
-      container.style.filter = `drop-shadow(0 0 ${glowIntensity}px hsla(${rotation % 360}, 100%, 70%, 0.6))`;
+      const glowIntensity = Math.min(intensity * 30, 40);
+      container.style.filter = `drop-shadow(0 0 ${glowIntensity}px hsla(${rotation % 360}, 100%, 70%, ${0.4 + intensity * 0.2}))`;
 
       // 3. Canvas Drawing (Radial Bars behind the poster)
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const centerX = canvas.width / 2;
-      const centerY = canvas.height / 2;
-      const innerRadius = (Math.min(canvas.width, canvas.height) / 2.5) * scale;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      // Inner radius should be slightly smaller than the poster
+      const innerRadius = (Math.min(rect.width, rect.height) / 2.3) * scale;
       
-      rotation = (rotation + 1 + intensity * 2) % 360; // Speed up rotation with beat
+      rotation = (rotation + 0.5 + intensity * 1.5) % 360; // Speed up rotation with beat
 
-      for (let i = 0; i < bufferLength; i += 2) {
-        const barHeight = (dataArray[i] / 255) * 100 * intensity;
+      for (let i = 0; i < bufferLength; i += 4) { // Larger step for cleaner look
+        const barHeight = (dataArray[i] / 255) * (rect.width * 0.15) * (0.5 + intensity);
         const angle = (i / bufferLength) * Math.PI * 2 + (rotation * Math.PI / 180);
         
         const x1 = centerX + Math.cos(angle) * innerRadius;
@@ -66,8 +77,8 @@ export function Visualizer({ children, className }: VisualizerProps) {
         const y2 = centerY + Math.sin(angle) * (innerRadius + barHeight);
 
         const hue = (rotation + (i / bufferLength) * 360) % 360;
-        ctx.strokeStyle = `hsla(${hue}, 100%, 60%, ${0.3 + intensity * 0.4})`;
-        ctx.lineWidth = 6;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 65%, ${0.2 + intensity * 0.4})`;
+        ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(x1, y1);
@@ -75,8 +86,8 @@ export function Visualizer({ children, className }: VisualizerProps) {
         ctx.stroke();
 
         // Extra glow layer for bars
-        ctx.strokeStyle = `hsla(${hue}, 100%, 60%, 0.1)`;
-        ctx.lineWidth = 15;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 65%, 0.05)`;
+        ctx.lineWidth = 10;
         ctx.stroke();
       }
     };
@@ -84,7 +95,7 @@ export function Visualizer({ children, className }: VisualizerProps) {
     if (isPlaying) {
       draw();
     } else {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, rect.width, rect.height);
       container.style.transform = 'scale(1)';
       container.style.filter = 'none';
     }
@@ -103,9 +114,7 @@ export function Visualizer({ children, className }: VisualizerProps) {
       {/* Background Reactive Canvas */}
       <canvas 
         ref={canvasRef} 
-        width={800} 
-        height={800} 
-        className="absolute inset-[-100px] w-[calc(100%+200px)] h-[calc(100%+200px)] pointer-events-none z-0 opacity-80" 
+        className="absolute inset-[-40%] w-[180%] h-[180%] pointer-events-none z-0 opacity-70" 
       />
       
       {/* Main Content (The Poster) */}
