@@ -7,7 +7,7 @@ import { useMusic } from "@/context/MusicContext";
 import { getSongById } from "@/lib/api";
 import { Song } from "@/types/music";
 import Image from "next/image";
-import { ChevronDown, Download, Heart, Share2, MoreVertical } from "lucide-react";
+import { ChevronDown, Download, Share2, MoreVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Controls } from "@/components/AudioPlayer/Controls";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -116,9 +116,9 @@ export default function PlayingPage() {
       </header>
 
       <main className="flex-1 flex flex-col items-center justify-center overflow-y-auto px-6 py-4">
-        <div className="w-full max-w-sm flex flex-col items-center gap-6 md:gap-8">
-          {/* Reactive Beat Border Visualizer */}
-          <Visualizer className="w-full max-w-[300px] aspect-square">
+        <div className="w-full max-w-sm flex flex-col items-center gap-6">
+          {/* Reverted to a simpler RGB Border Poster */}
+          <Visualizer className="w-full max-w-[280px] sm:max-w-[320px] aspect-square">
             <div className="relative w-full h-full rounded-[2.5rem] p-1.5 rgb-border-glow shadow-2xl">
               <div className="relative w-full h-full rounded-[2.2rem] overflow-hidden bg-white/20">
                 <Image
@@ -127,18 +127,18 @@ export default function PlayingPage() {
                   fill
                   className="object-cover"
                   priority
-                  sizes="(max-width: 768px) 300px, 512px"
+                  sizes="(max-width: 768px) 280px, 512px"
                 />
               </div>
             </div>
           </Visualizer>
 
-          <div className="w-full space-y-1 text-center">
-            <h1 className="text-2xl font-black truncate tracking-tight text-foreground leading-tight">{activeSong.song}</h1>
-            <p className="text-base text-primary font-bold truncate opacity-80">{activeSong.primary_artists}</p>
+          <div className="w-full space-y-1 text-center px-4">
+            <h1 className="text-xl md:text-2xl font-black truncate tracking-tight text-foreground leading-tight">{activeSong.song}</h1>
+            <p className="text-sm md:text-base text-primary font-bold truncate opacity-80">{activeSong.primary_artists}</p>
           </div>
 
-          <div className="w-full bg-white/30 backdrop-blur-xl rounded-[2rem] p-5 border border-white/50 shadow-xl">
+          <div className="w-full bg-white/30 backdrop-blur-xl rounded-[2rem] p-4 md:p-6 border border-white/50 shadow-xl mt-2">
             <Controls
               layout="full"
               isPlaying={isPlaying}
@@ -155,7 +155,7 @@ export default function PlayingPage() {
             />
           </div>
 
-          <div className="w-full grid grid-cols-2 gap-3 pb-4">
+          <div className="w-full grid grid-cols-2 gap-3 pb-8 mt-2">
             <Button 
               onClick={handleDownload}
               size="lg"
