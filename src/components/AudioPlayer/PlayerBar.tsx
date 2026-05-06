@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from "react";
@@ -32,11 +31,12 @@ export function PlayerBar() {
 
   return (
     <div 
-      className="fixed bottom-4 sm:bottom-6 left-4 right-4 sm:left-6 sm:right-6 lg:left-1/2 lg:-translate-x-1/2 lg:max-w-5xl lg:w-full h-18 sm:h-24 glass-card z-50 px-3 sm:px-6 flex items-center justify-between rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden animate-in slide-in-from-bottom-8 duration-500 cursor-pointer shadow-2xl shadow-black/10 ring-1 ring-white/30 backdrop-blur-2xl"
+      className="fixed bottom-6 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-2xl lg:max-w-4xl h-18 sm:h-24 glass-card z-50 px-3 sm:px-6 flex items-center justify-between rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden animate-in slide-in-from-bottom-8 duration-500 cursor-pointer group"
       onClick={() => router.push(`/playing/${currentSong.id}`)}
     >
-      <div className="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0 mr-2">
-        <div className="relative w-11 h-11 sm:w-14 sm:h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg ring-1 ring-white/10">
+      {/* Mini Player Section */}
+      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+        <div className="relative w-11 h-11 sm:w-14 sm:h-14 rounded-2xl overflow-hidden flex-shrink-0 shadow-md group-hover:scale-105 transition-transform duration-500">
           <Image
             src={currentSong.image}
             alt={currentSong.song}
@@ -53,7 +53,8 @@ export function PlayerBar() {
         </div>
       </div>
 
-      <div className="hidden md:block flex-[2] max-w-xl px-8" onClick={(e) => e.stopPropagation()}>
+      {/* Desktop Controls (Hidden on Mobile) */}
+      <div className="hidden md:block flex-[2] max-w-lg px-8" onClick={(e) => e.stopPropagation()}>
         <Controls
           isPlaying={isPlaying}
           onPlayPause={togglePlay}
@@ -69,12 +70,13 @@ export function PlayerBar() {
         />
       </div>
 
+      {/* Mobile & Desktop Action Area */}
       <div className="flex items-center justify-end gap-2 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
         <Button 
           variant="ghost" 
           size="icon" 
           onClick={togglePlay}
-          className="h-10 w-10 sm:h-12 sm:w-12 text-primary bg-primary/10 hover:bg-primary/20 rounded-xl sm:rounded-2xl md:hidden minimal-button"
+          className="h-10 w-10 sm:h-12 sm:w-12 text-primary bg-primary/5 hover:bg-primary/10 rounded-xl sm:rounded-2xl md:hidden minimal-button"
         >
           {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
         </Button>
@@ -82,16 +84,16 @@ export function PlayerBar() {
           variant="ghost" 
           size="icon" 
           onClick={() => router.push(`/playing/${currentSong.id}`)}
-          className="hidden md:flex text-muted-foreground/60 hover:text-primary rounded-2xl h-11 w-11 minimal-button transition-colors"
+          className="hidden md:flex text-muted-foreground/40 hover:text-primary rounded-2xl h-11 w-11 minimal-button transition-colors"
         >
           <Maximize2 className="w-5 h-5" />
         </Button>
       </div>
 
-      {/* Progress Bar Overlay */}
-      <div className="absolute bottom-0 left-4 right-4 h-0.5 bg-black/5 rounded-full overflow-hidden">
+      {/* Subtle Integrated Progress Bar */}
+      <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/5">
         <div 
-          className="h-full bg-primary/40 transition-all duration-300" 
+          className="h-full bg-primary/30 transition-all duration-300" 
           style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
         />
       </div>

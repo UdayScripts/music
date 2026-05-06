@@ -35,27 +35,26 @@ export default function PlayingPage() {
   const [error, setError] = useState<boolean>(false);
   const fetchingId = useRef<string | null>(null);
 
-  // Synchronize URL with the currently playing song from context
+  // CRITICAL: Synchronize URL when currentSong changes (e.g., via auto-play)
   useEffect(() => {
     if (currentSong && currentSong.id !== id) {
-      router.replace(`/playing/${currentSong.id}`);
+      router.replace(`/playing/${currentSong.id}`, { scroll: false });
     }
   }, [currentSong, id, router]);
 
-  // Fetch song data if we land on a URL directly or if it doesn't match current context
+  // Fetch song data if we land on a URL directly or if context doesn't have it
   useEffect(() => {
     async function fetchSong() {
       const songId = id as string;
       
-      // If context already has this song, just use it
+      // If context already has this song, we're good
       if (currentSong?.id === songId) {
-        setSongData(null); // Clear local fetch state
         setLoading(false);
         setError(false);
         return;
       }
 
-      // Prevent duplicate fetches for the same ID
+      // Prevent duplicate fetches
       if (fetchingId.current === songId) return;
       
       setLoading(true);
@@ -66,7 +65,7 @@ export default function PlayingPage() {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
-          // Only auto-play if nothing is playing or it's a different song
+          // Auto-play if nothing else is playing or it's a new track
           if (!currentSong || currentSong.id !== song.id) {
             playSong(song);
           }
@@ -83,7 +82,6 @@ export default function PlayingPage() {
     fetchSong();
   }, [id, currentSong, playSong]);
 
-  // Priority: 1. Context Song (if IDs match), 2. Fetched Song Data
   const activeSong = (currentSong?.id === id ? currentSong : null) || songData;
 
   if (loading && !activeSong) {
@@ -136,24 +134,23 @@ export default function PlayingPage() {
         <div className="w-10" />
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 pb-12 sm:pb-20 overflow-y-auto overflow-x-hidden">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 pb-12 sm:pb-24 overflow-y-auto overflow-x-hidden">
         <div className="w-full max-w-sm flex flex-col items-center gap-8 sm:gap-12">
           {/* Minimal Poster Display */}
-          <div className="relative w-full aspect-square max-w-[300px] sm:max-w-none rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-black/5">
+          <div className="relative w-full aspect-square max-w-[320px] sm:max-w-none rounded-[3rem] sm:rounded-[4rem] overflow-hidden shadow-2xl transition-all duration-700 ring-1 ring-black/5">
             <Image
               src={activeSong.image}
               alt={activeSong.song}
               fill
               className="object-cover"
               priority
-              sizes="(max-width: 640px) 280px, 400px"
+              sizes="(max-width: 640px) 320px, 450px"
             />
-            {/* Subtle overlay for better depth */}
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/5" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/10" />
           </div>
 
-          <div className="w-full space-y-1 text-center">
-            <h1 className="text-xl sm:text-2xl font-bold truncate leading-tight px-4 text-foreground/90">
+          <div className="w-full space-y-1.5 text-center px-4">
+            <h1 className="text-xl sm:text-2xl font-bold truncate leading-tight text-foreground/90">
               {activeSong.song}
             </h1>
             <p className="text-primary font-bold text-xs sm:text-sm truncate opacity-80 uppercase tracking-widest">
