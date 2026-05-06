@@ -9,6 +9,7 @@ import { SongCard } from "@/components/SongGrid/SongCard";
 import { useMusic } from "@/context/MusicContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { WelcomePopup } from "@/components/WelcomePopup";
 
 export default function MelodyWave() {
   const [query, setQuery] = useState("");
@@ -46,6 +47,8 @@ export default function MelodyWave() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <WelcomePopup />
+      
       <header className="sticky top-0 z-40 w-full px-4 sm:px-6 py-4 sm:py-6 bg-white/40 backdrop-blur-xl border-b border-white/20">
         <div className="max-w-2xl mx-auto relative group">
           {/* Animated glow background for the search bar */}
