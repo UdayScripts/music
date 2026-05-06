@@ -38,7 +38,6 @@ export default function PlayingPage() {
     async function fetchSong() {
       const songId = id as string;
       
-      // If context already has this song, use it immediately
       if (currentSong?.id === songId) {
         setSongData(currentSong);
         setLoading(false);
@@ -46,7 +45,6 @@ export default function PlayingPage() {
         return;
       }
 
-      // Avoid refetching the same ID
       if (fetchedId.current === songId) return;
       
       setLoading(true);
@@ -56,7 +54,6 @@ export default function PlayingPage() {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
-          // Only auto-play if nothing is currently playing or it's a new song
           if (!currentSong || currentSong.id !== song.id) {
             playSong(song);
           }
@@ -103,7 +100,7 @@ export default function PlayingPage() {
 
   return (
     <div className="fixed inset-0 bg-background flex flex-col z-[60] overflow-hidden animate-in slide-in-from-bottom duration-500">
-      <header className="px-6 py-6 flex items-center justify-between">
+      <header className="px-6 py-4 flex items-center justify-between bg-background">
         <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-2xl h-12 w-12 bg-secondary/50 text-foreground">
           <ChevronDown className="w-6 h-6" />
         </Button>
@@ -116,9 +113,9 @@ export default function PlayingPage() {
         </Button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-8 pb-12 overflow-y-auto">
-        <div className="w-full max-w-md flex flex-col items-center gap-10">
-          <div className="relative w-full aspect-square rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.15)] ring-1 ring-black/[0.03]">
+      <main className="flex-1 flex flex-col items-center justify-start overflow-y-auto px-8 py-6">
+        <div className="w-full max-w-md flex flex-col items-center gap-8">
+          <div className="relative w-full aspect-square rounded-[2.5rem] overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.15)] ring-1 ring-black/[0.03] bg-secondary/30">
             <Image
               src={activeSong.image}
               alt={activeSong.song}
@@ -132,8 +129,8 @@ export default function PlayingPage() {
           <div className="w-full space-y-1">
             <div className="flex items-center justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <h1 className="text-3xl font-extrabold truncate tracking-tight text-foreground">{activeSong.song}</h1>
-                <p className="text-lg text-muted-foreground font-semibold truncate">{activeSong.primary_artists}</p>
+                <h1 className="text-2xl md:text-3xl font-extrabold truncate tracking-tight text-foreground">{activeSong.song}</h1>
+                <p className="text-base md:text-lg text-muted-foreground font-semibold truncate">{activeSong.primary_artists}</p>
               </div>
               <Button variant="ghost" size="icon" className="text-primary h-12 w-12 rounded-2xl bg-primary/5 hover:bg-primary/10">
                 <Heart className="w-7 h-7" />
@@ -141,22 +138,24 @@ export default function PlayingPage() {
             </div>
           </div>
 
-          <Controls
-            layout="full"
-            isPlaying={isPlaying}
-            onPlayPause={togglePlay}
-            onSkipNext={nextSong}
-            onSkipBack={prevSong}
-            currentTime={currentTime}
-            duration={duration}
-            onSeek={seek}
-            volume={volume}
-            onVolumeChange={handleVolumeChange}
-            isMuted={isMuted}
-            onToggleMute={toggleMute}
-          />
+          <div className="w-full mt-2">
+            <Controls
+              layout="full"
+              isPlaying={isPlaying}
+              onPlayPause={togglePlay}
+              onSkipNext={nextSong}
+              onSkipBack={prevSong}
+              currentTime={currentTime}
+              duration={duration}
+              onSeek={seek}
+              volume={volume}
+              onVolumeChange={handleVolumeChange}
+              isMuted={isMuted}
+              onToggleMute={toggleMute}
+            />
+          </div>
 
-          <div className="w-full grid grid-cols-2 gap-4 mt-4">
+          <div className="w-full grid grid-cols-2 gap-4 mt-4 mb-8">
             <Button 
               onClick={handleDownload}
               size="lg"

@@ -21,7 +21,6 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
   const { playSong } = useMusic();
 
   const handleCardClick = () => {
-    // Set as current song immediately to prevent "wrong song" on navigation
     playSong(song, songs);
     router.push(`/playing/${song.id}`);
   };
@@ -44,7 +43,7 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
       )}
       onClick={handleCardClick}
     >
-      <div className="relative aspect-square rounded-[1rem] overflow-hidden mb-3 shadow-sm bg-secondary/30">
+      <div className="relative w-full aspect-square rounded-[1rem] overflow-hidden mb-3 shadow-sm bg-secondary/30">
         <Image
           src={song.image}
           alt={song.song}
@@ -53,7 +52,6 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
           sizes="(max-width: 768px) 50vw, 250px"
         />
         
-        {/* Play Overlay (Desktop) */}
         <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center">
           <div 
             className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-2xl transform transition-transform hover:scale-110 active:scale-95"
@@ -63,7 +61,6 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
           </div>
         </div>
 
-        {/* Status indicator */}
         {isActive && (
           <div className="absolute bottom-2 left-2 flex gap-0.5 items-end h-4 px-2 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-black/5">
             <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.3s]" style={{ height: '50%' }} />
@@ -72,7 +69,6 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
           </div>
         )}
 
-        {/* Quick Download Button */}
         <Button
           size="icon"
           variant="secondary"
