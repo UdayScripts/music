@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState, useRef, useEffect } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
 import { Song } from "@/types/music";
 
 interface MusicContextType {
@@ -19,6 +19,10 @@ interface MusicContextType {
   isMuted: boolean;
   toggleMute: () => void;
   queue: Song[];
+  shuffle: boolean;
+  toggleShuffle: () => void;
+  repeat: 'none' | 'one' | 'all';
+  toggleRepeat: () => void;
   analyser: AnalyserNode | null;
 }
 
@@ -32,11 +36,87 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
   const [queue, setQueue] = useState<Song[]>([]);
+  const [shuffle, setShuffle] = useState(false);
+  const [repeat, setRepeat] = useState<'none' | 'one' | 'all'>('none');
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+
+  // Refs for state values to be used in event listeners to avoid stale closures
+  const queueRef = useRef(queue);
+  const currentSongRef = useRef(currentSong);
+  const shuffleRef = useRef(shuffle);
+  const repeatRef = useRef(repeat);
+
+  useEffect(() => {
+    queueRef.current = queue;
+    currentSongRef.current = currentSong;
+    shuffleRef.current = shuffle;
+    repeatRef.current = repeat;
+  }, [queue, currentSong, shuffle, repeat]);
+
+  const playSong = useCallback((song: Song, newQueue?: Song[]) => {
+    if (!audioRef.current) return;
+    
+    if (currentSongRef.current?.id === song.id) {
+      if (audioRef.current.paused) {
+        audioRef.current.play().catch(() => setIsPlaying(false));
+        setIsPlaying(true);
+      } else {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+      return;
+    }
+
+    setCurrentSong(song);
+    if (newQueue) setQueue(newQueue);
+    
+    audioRef.current.src = song.media_url;
+    audioRef.current.play().catch(() => setIsPlaying(false));
+    setIsPlaying(true);
+
+    if (audioContextRef.current?.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+  }, []);
+
+  const nextSong = useCallback(() => {
+    const currentQueue = queueRef.current;
+    const currentS = currentSongRef.current;
+    const isShuffle = shuffleRef.current;
+    const currentRepeat = repeatRef.current;
+
+    if (currentQueue.length === 0 || !currentS) return;
+
+    if (isShuffle) {
+      const randomIndex = Math.floor(Math.random() * currentQueue.length);
+      playSong(currentQueue[randomIndex]);
+      return;
+    }
+
+    const index = currentQueue.findIndex(s => s.id === currentS.id);
+    if (index < currentQueue.length - 1) {
+      playSong(currentQueue[index + 1]);
+    } else if (currentRepeat === 'all') {
+      playSong(currentQueue[0]);
+    } else {
+      setIsPlaying(false);
+    }
+  }, [playSong]);
+
+  const prevSong = useCallback(() => {
+    const currentQueue = queueRef.current;
+    const currentS = currentSongRef.current;
+
+    if (currentQueue.length === 0 || !currentS) return;
+    const index = currentQueue.findIndex(s => s.id === currentS.id);
+    if (index > 0) {
+      playSong(currentQueue[index - 1]);
+    }
+  }, [playSong]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -73,41 +153,32 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
       
       audio.addEventListener("timeupdate", () => setCurrentTime(audio.currentTime));
       audio.addEventListener("loadedmetadata", () => setDuration(audio.duration));
-      audio.addEventListener("ended", () => nextSong());
+      
+      const handleEnded = () => {
+        if (repeatRef.current === 'one') {
+          audio.currentTime = 0;
+          audio.play();
+        } else {
+          nextSong();
+        }
+      };
+
+      audio.addEventListener("ended", handleEnded);
       
       return () => {
         audio.pause();
         audio.src = "";
+        audio.removeEventListener("ended", handleEnded);
         window.removeEventListener('click', onInteraction);
       };
     }
-  }, []);
+  }, [nextSong]);
 
   useEffect(() => {
     if (!audioRef.current) return;
     audioRef.current.volume = isMuted ? 0 : volume;
     audioRef.current.muted = isMuted;
   }, [volume, isMuted]);
-
-  const playSong = (song: Song, newQueue?: Song[]) => {
-    if (!audioRef.current) return;
-    
-    if (currentSong?.id === song.id) {
-      togglePlay();
-      return;
-    }
-
-    setCurrentSong(song);
-    if (newQueue) setQueue(newQueue);
-    
-    audioRef.current.src = song.media_url;
-    audioRef.current.play().catch(() => setIsPlaying(false));
-    setIsPlaying(true);
-
-    if (audioContextRef.current?.state === 'suspended') {
-      audioContextRef.current.resume();
-    }
-  };
 
   const togglePlay = () => {
     if (!audioRef.current || !currentSong) return;
@@ -123,22 +194,6 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const nextSong = () => {
-    if (queue.length === 0 || !currentSong) return;
-    const index = queue.findIndex(s => s.id === currentSong.id);
-    if (index < queue.length - 1) {
-      playSong(queue[index + 1]);
-    }
-  };
-
-  const prevSong = () => {
-    if (queue.length === 0 || !currentSong) return;
-    const index = queue.findIndex(s => s.id === currentSong.id);
-    if (index > 0) {
-      playSong(queue[index - 1]);
-    }
-  };
-
   const seek = (time: number) => {
     if (audioRef.current) {
       audioRef.current.currentTime = time;
@@ -148,6 +203,14 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
 
   const handleVolumeChange = (v: number) => setVolume(v);
   const toggleMute = () => setIsMuted(!isMuted);
+  const toggleShuffle = () => setShuffle(prev => !prev);
+  const toggleRepeat = () => {
+    setRepeat(prev => {
+      if (prev === 'none') return 'all';
+      if (prev === 'all') return 'one';
+      return 'none';
+    });
+  };
 
   return (
     <MusicContext.Provider
@@ -166,6 +229,10 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         isMuted,
         toggleMute,
         queue,
+        shuffle,
+        toggleShuffle,
+        repeat,
+        toggleRepeat,
         analyser
       }}
     >

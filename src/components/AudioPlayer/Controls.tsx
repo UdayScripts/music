@@ -1,10 +1,12 @@
+
 "use client";
 
 import React from "react";
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Shuffle, Repeat } from "lucide-react";
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Shuffle, Repeat, Repeat1 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { useMusic } from "@/context/MusicContext";
 
 interface ControlsProps {
   isPlaying: boolean;
@@ -35,6 +37,8 @@ export function Controls({
   onToggleMute,
   layout = "compact"
 }: ControlsProps) {
+  const { shuffle, toggleShuffle, repeat, toggleRepeat } = useMusic();
+
   const formatTime = (time: number) => {
     if (isNaN(time) || time === Infinity) return "0:00";
     const minutes = Math.floor(time / 60);
@@ -47,8 +51,17 @@ export function Controls({
   return (
     <div className={cn("flex flex-col items-center w-full gap-4", isFull ? "max-w-md mx-auto" : "max-w-2xl")}>
       <div className={cn("flex items-center w-full", isFull ? "justify-between px-2" : "gap-6 justify-center")}>
-        <Button variant="ghost" size="icon" className={cn("text-muted-foreground/60 hover:text-primary transition-colors", isFull ? "h-10 w-10" : "h-8 w-8")}>
-          <Shuffle className="w-4 h-4" />
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={toggleShuffle}
+          className={cn(
+            "transition-colors", 
+            shuffle ? "text-primary" : "text-muted-foreground/60 hover:text-primary",
+            isFull ? "h-10 w-10" : "h-8 w-8"
+          )}
+        >
+          <Shuffle className={cn("w-4 h-4", shuffle && "fill-current/10")} />
         </Button>
         
         <div className={cn("flex items-center", isFull ? "gap-6 sm:gap-10" : "gap-4 sm:gap-8")}>
@@ -84,8 +97,17 @@ export function Controls({
           </Button>
         </div>
 
-        <Button variant="ghost" size="icon" className={cn("text-muted-foreground/60 hover:text-primary transition-colors", isFull ? "h-10 w-10" : "h-8 w-8")}>
-          <Repeat className="w-4 h-4" />
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={toggleRepeat}
+          className={cn(
+            "transition-colors", 
+            repeat !== 'none' ? "text-primary" : "text-muted-foreground/60 hover:text-primary",
+            isFull ? "h-10 w-10" : "h-8 w-8"
+          )}
+        >
+          {repeat === 'one' ? <Repeat1 className="w-4 h-4" /> : <Repeat className="w-4 h-4" />}
         </Button>
       </div>
 
