@@ -23,9 +23,14 @@ interface MusicContextType {
   repeat: 'none' | 'one' | 'all';
   toggleRepeat: () => void;
   analyser: AnalyserNode | null;
+  history: Song[];
+  clearHistory: () => void;
 }
 
 const MusicContext = createContext<MusicContextType | undefined>(undefined);
+
+const HISTORY_KEY = "melodywave_history";
+const MAX_HISTORY = 12;
 
 export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
@@ -38,6 +43,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<'none' | 'one' | 'all'>('none');
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+  const [history, setHistory] = useState<Song[]>([]);
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -49,6 +55,27 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     stateRef.current = { queue, currentSong, shuffle, repeat };
   }, [queue, currentSong, shuffle, repeat]);
+
+  // Load history from localStorage on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(HISTORY_KEY);
+    if (saved) {
+      try {
+        setHistory(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse history", e);
+      }
+    }
+  }, []);
+
+  const addToHistory = useCallback((song: Song) => {
+    setHistory(prev => {
+      const filtered = prev.filter(s => s.id !== song.id);
+      const updated = [song, ...filtered].slice(0, MAX_HISTORY);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
 
   const playSong = useCallback((song: Song, newQueue?: Song[]) => {
     if (!audioRef.current) return;
@@ -69,6 +96,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     setCurrentSong(song);
     if (newQueue) setQueue(newQueue);
     
+    addToHistory(song);
+    
     audioRef.current.src = song.media_url;
     audioRef.current.play().catch(console.error);
     setIsPlaying(true);
@@ -76,7 +105,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     if (audioContextRef.current?.state === 'suspended') {
       audioContextRef.current.resume();
     }
-  }, []);
+  }, [addToHistory]);
 
   const nextSong = useCallback(() => {
     const { queue: currentQueue, currentSong: currentS, shuffle: isShuffle, repeat: currentRepeat } = stateRef.current;
@@ -203,6 +232,11 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
+  const clearHistory = () => {
+    setHistory([]);
+    localStorage.removeItem(HISTORY_KEY);
+  };
+
   return (
     <MusicContext.Provider
       value={{
@@ -224,7 +258,9 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         toggleShuffle,
         repeat,
         toggleRepeat,
-        analyser
+        analyser,
+        history,
+        clearHistory
       }}
     >
       {children}
