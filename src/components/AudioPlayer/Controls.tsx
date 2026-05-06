@@ -45,41 +45,51 @@ export function Controls({
   const isFull = layout === "full";
 
   return (
-    <div className={cn("flex flex-col items-center w-full gap-4", isFull ? "max-w-md" : "max-w-2xl")}>
+    <div className={cn("flex flex-col items-center w-full gap-4", isFull ? "max-w-md mx-auto" : "max-w-2xl")}>
       <div className={cn("flex items-center w-full", isFull ? "justify-between px-2" : "gap-6 justify-center")}>
-        <Button variant="ghost" size="icon" className={cn("text-muted-foreground hover:text-primary", isFull ? "h-10 w-10" : "h-8 w-8")}>
+        <Button variant="ghost" size="icon" className={cn("text-muted-foreground/60 hover:text-primary transition-colors", isFull ? "h-10 w-10" : "h-8 w-8")}>
           <Shuffle className="w-4 h-4" />
         </Button>
         
-        <div className="flex items-center gap-4 md:gap-8">
-          <Button variant="ghost" size="icon" onClick={onSkipBack} className="text-foreground hover:text-primary active:scale-90 transition-transform">
-            <SkipBack className={cn("fill-current", isFull ? "w-8 h-8" : "w-5 h-5")} />
+        <div className={cn("flex items-center", isFull ? "gap-6 sm:gap-10" : "gap-4 sm:gap-8")}>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onSkipBack} 
+            className="text-foreground/80 hover:text-primary transition-all active:scale-90"
+          >
+            <SkipBack className={cn("fill-current", isFull ? "w-7 h-7 sm:w-8 sm:h-8" : "w-5 h-5")} />
           </Button>
           
           <Button
             onClick={onPlayPause}
             className={cn(
               "rounded-full bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-90",
-              isFull ? "w-20 h-20" : "w-11 h-11"
+              isFull ? "w-16 h-16 sm:w-20 sm:h-20" : "w-11 h-11"
             )}
           >
             {isPlaying ? 
-              <Pause className={cn("fill-current", isFull ? "w-8 h-8" : "w-5 h-5")} /> : 
-              <Play className={cn("fill-current", isFull ? "w-8 h-8 ml-1" : "w-5 h-5 ml-0.5")} />
+              <Pause className={cn("fill-current", isFull ? "w-7 h-7 sm:w-8 sm:h-8" : "w-5 h-5")} /> : 
+              <Play className={cn("fill-current", isFull ? "w-7 h-7 sm:w-8 sm:h-8 ml-1" : "w-5 h-5 ml-0.5")} />
             }
           </Button>
           
-          <Button variant="ghost" size="icon" onClick={onSkipNext} className="text-foreground hover:text-primary active:scale-90 transition-transform">
-            <SkipForward className={cn("fill-current", isFull ? "w-8 h-8" : "w-5 h-5")} />
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={onSkipNext} 
+            className="text-foreground/80 hover:text-primary transition-all active:scale-90"
+          >
+            <SkipForward className={cn("fill-current", isFull ? "w-7 h-7 sm:w-8 sm:h-8" : "w-5 h-5")} />
           </Button>
         </div>
 
-        <Button variant="ghost" size="icon" className={cn("text-muted-foreground hover:text-primary", isFull ? "h-10 w-10" : "h-8 w-8")}>
+        <Button variant="ghost" size="icon" className={cn("text-muted-foreground/60 hover:text-primary transition-colors", isFull ? "h-10 w-10" : "h-8 w-8")}>
           <Repeat className="w-4 h-4" />
         </Button>
       </div>
 
-      <div className="w-full space-y-2">
+      <div className="w-full space-y-1 sm:space-y-2">
         <Slider
           value={[currentTime]}
           max={duration || 100}
@@ -88,10 +98,10 @@ export function Controls({
           className="cursor-pointer"
         />
         <div className="flex items-center justify-between px-1">
-          <span className="text-[10px] font-bold text-muted-foreground/60 tabular-nums">
+          <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground/50 tabular-nums">
             {formatTime(currentTime)}
           </span>
-          <span className="text-[10px] font-bold text-muted-foreground/60 tabular-nums">
+          <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground/50 tabular-nums">
             {formatTime(duration)}
           </span>
         </div>
@@ -99,7 +109,7 @@ export function Controls({
 
       {!isFull && (
         <div className="hidden lg:flex items-center gap-3 w-32 ml-auto lg:absolute lg:right-0">
-          <Button variant="ghost" size="icon" onClick={onToggleMute} className="text-muted-foreground hover:text-primary shrink-0">
+          <Button variant="ghost" size="icon" onClick={onToggleMute} className="text-muted-foreground/60 hover:text-primary shrink-0 transition-colors">
             {isMuted || volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </Button>
           <Slider

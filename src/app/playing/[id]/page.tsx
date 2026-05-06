@@ -39,7 +39,6 @@ export default function PlayingPage() {
     async function fetchSong() {
       const songId = id as string;
       
-      // If the current song in context is already the one we're looking for, use it.
       if (currentSong?.id === songId) {
         setSongData(currentSong);
         setLoading(false);
@@ -58,7 +57,6 @@ export default function PlayingPage() {
         const song = await getSongById(songId);
         if (song) {
           setSongData(song);
-          // Auto play if it's a different song than currently playing
           if (!currentSong || currentSong.id !== song.id) {
             playSong(song);
           }
@@ -116,32 +114,36 @@ export default function PlayingPage() {
   if (!activeSong) return null;
 
   return (
-    <div className="fixed inset-0 bg-background flex flex-col z-[60] animate-in slide-in-from-bottom duration-500">
-      <header className="px-6 py-8 flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-2xl h-10 w-10">
+    <div className="fixed inset-0 bg-background flex flex-col z-[60] animate-in slide-in-from-bottom duration-500 overflow-hidden">
+      <header className="px-6 py-4 sm:py-8 flex items-center justify-between z-10">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-2xl h-10 w-10 minimal-button">
           <ChevronDown className="w-6 h-6" />
         </Button>
         <div className="text-center">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Playing Now</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground opacity-60">Playing Now</p>
         </div>
-        <div className="w-10" /> {/* Spacer for symmetry */}
+        <div className="w-10" />
       </header>
 
-      <main className="flex-1 flex flex-col items-center px-8 pb-12 overflow-y-auto">
-        <div className="w-full max-w-sm flex flex-col items-center gap-10">
-          <div className="relative w-full aspect-square rounded-[3.5rem] overflow-hidden shadow-2xl shadow-primary/5">
+      <main className="flex-1 flex flex-col items-center justify-center px-6 sm:px-12 pb-12 sm:pb-20 overflow-y-auto overflow-x-hidden">
+        <div className="w-full max-w-sm flex flex-col items-center gap-8 sm:gap-12">
+          {/* Poster Image Container */}
+          <div className="relative w-full aspect-square max-w-[320px] sm:max-w-none rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden shadow-2xl shadow-black/10 transition-transform duration-700 hover:scale-[1.02]">
             <Image
               src={activeSong.image}
               alt={activeSong.song}
               fill
               className="object-cover"
               priority
+              sizes="(max-width: 640px) 280px, 400px"
             />
+            {/* Soft inner shadow for depth */}
+            <div className="absolute inset-0 shadow-[inset_0_0_80px_rgba(0,0,0,0.1)] pointer-events-none" />
           </div>
 
-          <div className="w-full space-y-2 text-center">
-            <h1 className="text-2xl font-bold truncate leading-tight px-4">{activeSong.song}</h1>
-            <p className="text-primary font-semibold text-sm truncate opacity-80 uppercase tracking-wide">
+          <div className="w-full space-y-1 text-center">
+            <h1 className="text-xl sm:text-2xl font-bold truncate leading-tight px-4 text-foreground/90">{activeSong.song}</h1>
+            <p className="text-primary font-bold text-xs sm:text-sm truncate opacity-80 uppercase tracking-widest">
               {activeSong.primary_artists}
             </p>
           </div>
@@ -164,6 +166,11 @@ export default function PlayingPage() {
           </div>
         </div>
       </main>
+
+      {/* Background Ambience */}
+      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[150%] h-[150%] bg-primary/5 blur-[120px] rounded-full animate-pulse" />
+      </div>
     </div>
   );
 }
