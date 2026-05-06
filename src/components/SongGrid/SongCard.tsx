@@ -43,36 +43,38 @@ export function SongCard({ song, isActive, songs = [] }: SongCardProps) {
       )}
       onClick={handleCardClick}
     >
-      <div className="relative w-full aspect-square rounded-[1.5rem] overflow-hidden mb-3 shadow-inner bg-black/5">
-        <Image
-          src={song.image}
-          alt={song.song}
-          fill
-          className="object-cover transition-transform duration-1000 group-hover:scale-110"
-          sizes="(max-width: 768px) 50vw, 250px"
-        />
-        
-        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center backdrop-blur-[2px]">
-          <div 
-            className="w-14 h-14 rounded-full bg-white/90 backdrop-blur-xl flex items-center justify-center text-primary shadow-2xl transform transition-transform hover:scale-110 active:scale-95 border border-white/50"
-            onClick={handlePlayClick}
-          >
-            <Play className="w-7 h-7 fill-current ml-1" />
+      <div className="relative w-full aspect-square rounded-[1.5rem] p-1 rgb-border-glow overflow-hidden mb-3 shadow-inner bg-black/5">
+        <div className="relative w-full h-full rounded-[1.2rem] overflow-hidden">
+          <Image
+            src={song.image}
+            alt={song.song}
+            fill
+            className="object-cover transition-transform duration-1000 group-hover:scale-110"
+            sizes="(max-width: 768px) 50vw, 250px"
+          />
+          
+          <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity hidden md:flex items-center justify-center backdrop-blur-[2px]">
+            <div 
+              className="w-14 h-14 rounded-full bg-white/90 backdrop-blur-xl flex items-center justify-center text-primary shadow-2xl transform transition-transform hover:scale-110 active:scale-95 border border-white/50"
+              onClick={handlePlayClick}
+            >
+              <Play className="w-7 h-7 fill-current ml-1" />
+            </div>
           </div>
-        </div>
 
-        {isActive && (
-          <div className="absolute bottom-3 left-3 flex gap-0.5 items-end h-5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/50 shadow-sm">
-            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.3s]" style={{ height: '50%' }} />
-            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.1s]" style={{ height: '90%' }} />
-            <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.2s]" style={{ height: '70%' }} />
-          </div>
-        )}
+          {isActive && (
+            <div className="absolute bottom-3 left-3 flex gap-0.5 items-end h-5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white/50 shadow-sm">
+              <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.3s]" style={{ height: '50%' }} />
+              <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.1s]" style={{ height: '90%' }} />
+              <div className="w-0.5 bg-primary animate-[bounce_1s_infinite_-0.2s]" style={{ height: '70%' }} />
+            </div>
+          )}
+        </div>
 
         <Button
           size="icon"
           variant="secondary"
-          className="absolute bottom-3 right-3 w-10 h-10 rounded-2xl opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-xl bg-white/90 hover:bg-white text-primary active:scale-90 border border-white/50 backdrop-blur-xl"
+          className="absolute bottom-4 right-4 w-10 h-10 rounded-2xl opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-all shadow-xl bg-white/90 hover:bg-white text-primary active:scale-90 border border-white/50 backdrop-blur-xl z-10"
           onClick={handleDownload}
         >
           <Download className="w-5 h-5" />

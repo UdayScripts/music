@@ -46,6 +46,11 @@
   100% { transform: translate(0, 0) scale(1); }
 }
 
+@keyframes conic-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .particle {
   @apply fixed pointer-events-none rounded-full mix-blend-multiply filter blur-[100px] opacity-40 animate-none;
   z-index: -1;
@@ -58,6 +63,30 @@
 
 .animation-delay-4000 {
   animation-delay: 4s;
+}
+
+.rgb-border-glow {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.rgb-border-glow::before {
+  content: "";
+  position: absolute;
+  inset: -200%;
+  background: conic-gradient(
+    from 0deg,
+    #ff0000,
+    #ffff00,
+    #00ff00,
+    #00ffff,
+    #0000ff,
+    #ff00ff,
+    #ff0000
+  );
+  animation: conic-rotate 4s linear infinite;
+  z-index: -1;
 }
 
 ::-webkit-scrollbar {
