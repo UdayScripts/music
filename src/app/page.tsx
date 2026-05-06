@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Music, Loader2, Clock, Trash2 } from "lucide-react";
+import { Search, Music, Loader2, Clock, Trash2, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchMusic } from "@/lib/api";
 import { Song } from "@/types/music";
@@ -28,7 +28,8 @@ export default function MelodyWave() {
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      // Small delay to make the transition feel more intentional and less jarring
+      setTimeout(() => setLoading(false), 300);
     }
   };
 
@@ -47,21 +48,48 @@ export default function MelodyWave() {
     <div className="flex flex-col min-h-screen">
       <header className="sticky top-0 z-40 w-full px-4 sm:px-6 py-4 sm:py-6 bg-white/40 backdrop-blur-xl border-b border-white/20">
         <div className="max-w-2xl mx-auto relative group">
-          <div className="absolute inset-0 bg-primary/5 blur-xl rounded-2xl opacity-0 group-focus-within:opacity-100 transition-opacity" />
+          {/* Animated glow background for the search bar */}
+          <div className={cn(
+            "absolute inset-0 bg-primary/5 blur-2xl rounded-2xl transition-all duration-700",
+            loading ? "opacity-100 scale-105" : "opacity-0 scale-100 group-focus-within:opacity-100"
+          )} />
+          
           <div className="relative">
-            <Search className={cn(
-              "absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors",
-              loading ? "text-primary animate-pulse" : "text-muted-foreground/60"
-            )} />
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center">
+              <Search className={cn(
+                "w-4 h-4 transition-all duration-500",
+                loading ? "text-primary scale-125 rotate-12" : "text-muted-foreground/60"
+              )} />
+              {loading && (
+                <div className="absolute inset-0 bg-primary/20 blur-md rounded-full animate-pulse" />
+              )}
+            </div>
+            
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search artists, songs..."
-              className="pl-11 h-12 bg-white/60 border-none rounded-2xl shadow-sm ring-1 ring-black/5 focus:ring-primary/20 transition-all text-base"
+              className="pl-11 pr-12 h-12 bg-white/60 border-none rounded-2xl shadow-sm ring-1 ring-black/5 focus:ring-primary/20 transition-all text-base"
             />
-            {loading && (
-              <Loader2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-primary animate-spin" />
-            )}
+            
+            <div className="absolute right-4 top-1/2 -translate-y-1/2">
+              {loading ? (
+                <div className="relative">
+                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                  <div className="absolute inset-0 blur-lg bg-primary/30 rounded-full animate-pulse" />
+                </div>
+              ) : query && (
+                <Sparkles className="w-4 h-4 text-primary/40 animate-pulse" />
+              )}
+            </div>
+          </div>
+          
+          {/* Subtle loading progress line */}
+          <div className={cn(
+            "absolute bottom-0 left-4 right-4 h-[2px] bg-primary/10 rounded-full overflow-hidden transition-opacity duration-300",
+            loading ? "opacity-100" : "opacity-0"
+          )}>
+            <div className="h-full bg-primary animate-[shimmer_2s_infinite] w-1/3 rounded-full shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
           </div>
         </div>
       </header>
@@ -121,7 +149,10 @@ export default function MelodyWave() {
         )}
 
         {query && (
-          <div className="space-y-6 sm:space-y-8 mt-6 sm:mt-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className={cn(
+            "space-y-6 sm:space-y-8 mt-6 sm:mt-8 transition-all duration-700",
+            loading ? "opacity-50 blur-[2px] scale-[0.99]" : "opacity-100 blur-0 scale-100 animate-in fade-in slide-in-from-bottom-4"
+          )}>
             <div className="flex items-center justify-between px-2">
               <h2 className="text-lg sm:text-xl font-bold text-foreground/80">
                 {results.length > 0 ? "Top Results" : "Search Results"}
@@ -149,6 +180,13 @@ export default function MelodyWave() {
           </div>
         )}
       </div>
+      
+      <style jsx global>{`
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(300%); }
+        }
+      `}</style>
     </div>
   );
 }
