@@ -117,9 +117,9 @@ export default function PlayingPage() {
 
       <main className="flex-1 flex flex-col items-center justify-start overflow-y-auto px-8 py-8 md:py-12">
         <div className="w-full max-w-md flex flex-col items-center gap-8 md:gap-10">
-          {/* Main Album Art Card with Reactive Border Visualizer */}
+          {/* Reactive Beat Border Visualizer */}
           <Visualizer className="w-full aspect-square">
-            <div className="relative w-full h-full rounded-[3.5rem] p-1.5 rgb-border-glow shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)]">
+            <div className="relative w-full h-full rounded-[3.5rem] p-1.5 rgb-border-glow shadow-2xl">
               <div className="relative w-full h-full rounded-[3rem] overflow-hidden bg-white/20">
                 <Image
                   src={activeSong.image}
